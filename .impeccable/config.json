@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "design/mockups/base.css"
+        ],
+        "createdAt": "2026-12-10T17:02:48.705Z",
+        "reason": "user confirmed: brief pins a yellow underline under the selected sport tab"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "design/mockups/standings.html"
+        ],
+        "createdAt": "2026-12-10T17:02:48.890Z",
+        "reason": "user confirmed: light-navy bar beside ranks 1-3 chosen in grilling Q5"
+      }
+    ]
+  }
+}
