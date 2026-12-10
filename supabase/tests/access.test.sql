@@ -20,7 +20,8 @@ select throws_ok($$insert into public.teams (season_id, division_id, name, color
   values ((select id from public.seasons where is_current), 'futsal-lower', 'แฮก', '#103D7A', 'x')$$, '42501', null, 'anon cannot write');
 select is_empty('select * from public.admins', 'anon cannot see admins');
 select is_empty('select * from public.audit_log', 'anon cannot see audit log');
-select is(public.is_admin(), false, 'anon is not admin');
+select throws_ok('select public.is_admin()', '42501', null, 'anon cannot call is_admin');
+select throws_ok('select public.is_super_admin()', '42501', null, 'anon cannot call is_super_admin');
 
 -- school account not on the whitelist ----------------------------------------
 select pg_temp.as_user('student99@yorsor.ac.th');
