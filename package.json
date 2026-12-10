@@ -1,10 +1,23 @@
 {
   "name": "yorsor-league",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
-  "engines": { "node": ">=24" },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "test": "npm run test --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:migrate": "node --env-file=.env.local scripts/db/migrate.mjs",
+    "db:test": "node --env-file=.env.local scripts/db/run-tests.mjs",
+    "db:seed": "node --env-file=.env.local scripts/db/seed-sample.mjs",
+    "db:wipe-sample": "node --env-file=.env.local scripts/db/wipe-sample.mjs"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "pg": "^8.23.1"
   }
 }
