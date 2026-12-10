@@ -31,8 +31,17 @@ describe('validateMatch', () => {
   });
   it('kickoff_required', () => { expect(v({ kickoffAt: null })).toContain('kickoff_required'); expect(v({ kickoffAt: null, status: 'in_progress', homeScore: 0, awayScore: 0 })).toContain('kickoff_required'); });
 
+  it('result_kind_invalid: bye/forfeit must be finished without scores, forfeit team only on forfeits', () => {
+    expect(v({ kind: 'bye', awayTeamId: null, status: 'scheduled' })).toContain('result_kind_invalid');
+    expect(v({ kind: 'forfeit', status: 'scheduled', forfeitTeamId: 'B' })).toContain('result_kind_invalid');
+    expect(v({ kind: 'forfeit', status: 'finished', forfeitTeamId: 'B', homeScore: 3, awayScore: 0 })).toContain('result_kind_invalid');
+    expect(v({ kind: 'bye', awayTeamId: null, status: 'finished', homeScore: 1, awayScore: null })).toContain('result_kind_invalid');
+    expect(v({ forfeitTeamId: 'B' })).toContain('result_kind_invalid');
+    expect(v({ kind: 'bye', awayTeamId: null, status: 'finished', forfeitTeamId: 'A' })).toContain('result_kind_invalid');
+  });
+
   it('every error code has a Thai message', () => {
-    const codes: MatchErrorCode[] = ['number_invalid', 'number_taken', 'same_team', 'team_not_in_division', 'away_required', 'bye_has_opponent', 'forfeit_team_invalid', 'score_required', 'score_invalid', 'draw_not_allowed', 'kickoff_required'];
+    const codes: MatchErrorCode[] = ['number_invalid', 'number_taken', 'same_team', 'team_not_in_division', 'away_required', 'bye_has_opponent', 'forfeit_team_invalid', 'score_required', 'score_invalid', 'draw_not_allowed', 'kickoff_required', 'result_kind_invalid'];
     for (const c of codes) expect(MATCH_ERROR_MESSAGES[c]).toMatch(/[ก-๙]/);
     expect(MATCH_ERROR_MESSAGES.draw_not_allowed).toBe('ประเภทนี้ไม่มีผลเสมอ กรุณาตรวจสกอร์อีกครั้ง');
   });

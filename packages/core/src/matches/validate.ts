@@ -23,7 +23,8 @@ export type MatchErrorCode =
   | 'score_required'
   | 'score_invalid'
   | 'draw_not_allowed'
-  | 'kickoff_required';
+  | 'kickoff_required'
+  | 'result_kind_invalid';
 
 export interface MatchContext {
   divisionTeamIds: ReadonlySet<string>;
@@ -44,6 +45,7 @@ export const MATCH_ERROR_MESSAGES: Record<MatchErrorCode, string> = {
   score_invalid: 'สกอร์ต้องเป็นตัวเลขตั้งแต่ 0 ขึ้นไป',
   draw_not_allowed: 'ประเภทนี้ไม่มีผลเสมอ กรุณาตรวจสกอร์อีกครั้ง',
   kickoff_required: 'กรุณาใส่วันเวลาแข่ง',
+  result_kind_invalid: 'ชนะบายและปรับแพ้ต้องเป็นสถานะ "จบแล้ว" และไม่มีสกอร์',
 };
 
 const isScore = (n: number | null) => n === null || (Number.isInteger(n) && n >= 0);
@@ -71,6 +73,10 @@ export function validateMatch(input: MatchInput, ctx: MatchContext): MatchErrorC
   }
 
   if (!isScore(homeScore) || !isScore(awayScore)) errors.add('score_invalid');
+
+  // Mirrors the DB check constraints (supabase/migrations/0001_schema.sql: matches_bye / matches_forfeit / matches_normal).
+  if (kind !== 'normal' && (status !== 'finished' || homeScore !== null || awayScore !== null)) errors.add('result_kind_invalid');
+  if (kind !== 'forfeit' && input.forfeitTeamId !== null) errors.add('result_kind_invalid');
 
   if (kind === 'normal' && status === 'finished') {
     if (homeScore === null || awayScore === null) errors.add('score_required');
