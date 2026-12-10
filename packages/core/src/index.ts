@@ -4,3 +4,4 @@ export * from './divisions';
 export * from './standings/stats';
 export * from './standings/rank';
 export * from './standings/index';
+export * from './standings/form';
