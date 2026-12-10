@@ -46,43 +46,43 @@ select throws_ok(
 create temp table t_m (n int);
 select throws_ok(
   $$insert into public.matches (season_id, division_id, number, home_team_id, away_team_id, status, kind)
-    values ((select id from t_season), 'futsal-lower', 1, '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', 'finished', 'bye')$$,
+    values ((select id from t_season), 'futsal-lower', 9001, '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', 'finished', 'bye')$$,
   '23514', null, 'bye cannot have opponent');
 select throws_ok(
   $$insert into public.matches (season_id, division_id, number, home_team_id, away_team_id, status, kind)
-    values ((select id from t_season), 'futsal-lower', 1, '00000000-0000-0000-0000-0000000000a1', null, 'scheduled', 'bye')$$,
+    values ((select id from t_season), 'futsal-lower', 9001, '00000000-0000-0000-0000-0000000000a1', null, 'scheduled', 'bye')$$,
   '23514', null, 'bye must be finished');
 select throws_ok(
   $$insert into public.matches (season_id, division_id, number, home_team_id, away_team_id, status, kind)
-    values ((select id from t_season), 'futsal-lower', 1, '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', 'finished', 'normal')$$,
+    values ((select id from t_season), 'futsal-lower', 9001, '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', 'finished', 'normal')$$,
   '23514', null, 'finished normal needs scores');
 select throws_ok(
   $$insert into public.matches (season_id, division_id, number, home_team_id, away_team_id, status, kind, forfeit_team_id)
-    values ((select id from t_season), 'futsal-lower', 1, '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', 'finished', 'forfeit', '00000000-0000-0000-0000-0000000000b1')$$,
+    values ((select id from t_season), 'futsal-lower', 9001, '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', 'finished', 'forfeit', '00000000-0000-0000-0000-0000000000b1')$$,
   '23514', null, 'forfeit team must be in match');
 select throws_ok(
   $$insert into public.matches (season_id, division_id, number, home_team_id, away_team_id, status, kind, home_score, away_score, forfeit_team_id)
-    values ((select id from t_season), 'futsal-lower', 1, '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', 'finished', 'forfeit', 3, 0, '00000000-0000-0000-0000-0000000000a2')$$,
+    values ((select id from t_season), 'futsal-lower', 9001, '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', 'finished', 'forfeit', 3, 0, '00000000-0000-0000-0000-0000000000a2')$$,
   '23514', null, 'forfeit has no scores');
 select throws_ok(
   $$insert into public.matches (season_id, division_id, number, home_team_id, away_team_id, status, kind)
-    values ((select id from t_season), 'futsal-lower', 1, '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a1', 'scheduled', 'normal')$$,
+    values ((select id from t_season), 'futsal-lower', 9001, '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a1', 'scheduled', 'normal')$$,
   '23514', null, 'team cannot play itself');
 select throws_ok(
   $$insert into public.matches (season_id, division_id, number, home_team_id, away_team_id, status, home_score, away_score)
-    values ((select id from t_season), 'futsal-lower', 1, '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', 'in_progress', -1, 0)$$,
+    values ((select id from t_season), 'futsal-lower', 9001, '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', 'in_progress', -1, 0)$$,
   '23514', null, 'negative score rejected');
 select lives_ok(
   $$insert into public.matches (season_id, division_id, number, home_team_id, away_team_id, status, kickoff_at)
-    values ((select id from t_season), 'futsal-lower', 1, '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', 'scheduled', now())$$,
+    values ((select id from t_season), 'futsal-lower', 9001, '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', 'scheduled', now())$$,
   'valid scheduled match');
 select throws_ok(
   $$insert into public.matches (season_id, division_id, number, home_team_id, away_team_id, status, kickoff_at)
-    values ((select id from t_season), 'futsal-lower', 1, '00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000a1', 'scheduled', now())$$,
+    values ((select id from t_season), 'futsal-lower', 9001, '00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000a1', 'scheduled', now())$$,
   '23505', null, 'match number unique per division');
 select lives_ok(
   $$insert into public.matches (season_id, division_id, number, home_team_id, status, kind)
-    values ((select id from t_season), 'basketball-lower', 1, '00000000-0000-0000-0000-0000000000b1', 'finished', 'bye')$$,
+    values ((select id from t_season), 'basketball-lower', 9001, '00000000-0000-0000-0000-0000000000b1', 'finished', 'bye')$$,
   'same number allowed in other division; valid bye');
 select throws_ok($$insert into public.admins(email, role) values ('x@gmail.com', 'admin')$$, '23514', null, 'admin email must be yorsor');
 select lives_ok($$insert into public.admins(email, role) values ('Coach@YorSor.ac.th', 'admin')$$, 'school email accepted (any case)');

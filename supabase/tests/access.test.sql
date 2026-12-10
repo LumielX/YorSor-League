@@ -5,7 +5,7 @@ insert into public.teams (id, season_id, division_id, name, color, logo_path)
 select v.id::uuid, (select id from public.seasons where is_current), 'futsal-lower', v.name, '#103D7A', 'x.webp'
 from (values ('00000000-0000-0000-0000-0000000000a1', 'ทีม A'), ('00000000-0000-0000-0000-0000000000a2', 'ทีม B')) v(id, name);
 insert into public.matches (id, season_id, division_id, number, home_team_id, away_team_id, status, kickoff_at)
-values ('00000000-0000-0000-0000-0000000000c1', (select id from public.seasons where is_current), 'futsal-lower', 1,
+values ('00000000-0000-0000-0000-0000000000c1', (select id from public.seasons where is_current), 'futsal-lower', 9001,
         '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', 'scheduled', now());
 insert into public.admins (email, role) values ('coach@yorsor.ac.th', 'admin');
 insert into public.audit_log (table_name, op) values ('test', 'TEST');
