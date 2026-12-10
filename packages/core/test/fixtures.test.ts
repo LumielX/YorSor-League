@@ -32,10 +32,11 @@ describe('groupFixtures', () => {
     expect(ids(g.upcoming[1]!.matches)).toEqual(['tbd']);
   });
 
-  it('results grouped newest first, bye without time last', () => {
+  it('results grouped newest first, undated bye placed with its neighbour', () => {
     const g = groupFixtures([finished(1, 'A', 1, 'B', 0, at(10, 15)), finished(2, 'A', 1, 'B', 0, at(11, 15)), finished(3, 'A', 1, 'B', 0, at(11, 17)), bye(4, 'A')]);
-    expect(g.results.map((x) => x.dateKey)).toEqual(['2026-12-11', '2026-12-10', null]);
-    expect(ids(g.results[0]!.matches)).toEqual(['m3', 'm2']);
+    // bye #4 has no time: it inherits #3's time and lands first in that day
+    expect(g.results.map((x) => x.dateKey)).toEqual(['2026-12-11', '2026-12-10']);
+    expect(ids(g.results[0]!.matches)).toEqual(['m4', 'm3', 'm2']);
   });
 
   it('postponed separated and sorted by number', () => {
@@ -59,13 +60,14 @@ describe('homeSections', () => {
       makeMatch({ id: 'tomorrow', homeTeamId: 'A', awayTeamId: 'B', kickoffAt: at(12, 15) }),
     ], now);
     expect(h.dayKey).toBe('2026-12-11');
-    expect(ids(h.today)).toEqual(['live', 'later']);
+    expect(ids(h.live)).toEqual(['live']);
+    expect(ids(h.today)).toEqual(['later']);
   });
   it('latest results newest first with limit', () => {
     const ms = [1, 2, 3].map((d) => finished(d, 'A', 1, 'B', 0, at(d + 7, 15)));
     expect(ids(homeSections(ms, now, 2).latest)).toEqual(['m3', 'm2']);
   });
   it('no matches at all', () => {
-    expect(homeSections([], now)).toEqual({ dayKey: null, today: [], latest: [] });
+    expect(homeSections([], now)).toEqual({ live: [], dayKey: null, today: [], latest: [] });
   });
 });

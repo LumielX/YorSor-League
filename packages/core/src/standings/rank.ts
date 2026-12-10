@@ -31,7 +31,10 @@ function partition(group: StandingRow[], keys: Tiebreaker[], teams: Team[], matc
     if (last && value(last[0]!) === value(row)) last.push(row);
     else buckets.push([row]);
   }
-  return buckets.flatMap((b) => partition(b, rest, teams, matches, rule));
+  // Head-to-head is re-run inside any smaller group it splits off (its mini-league changes).
+  return buckets.flatMap((b) =>
+    partition(b, key === 'headToHead' && b.length < group.length ? keys : rest, teams, matches, rule),
+  );
 }
 
 export function rankRows(

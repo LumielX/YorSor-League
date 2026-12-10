@@ -1,6 +1,6 @@
 const TZ = 'Asia/Bangkok';
 
-const keyFormat = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+const keyFormat = new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
 const timeFormat = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const thaiFormat = new Intl.DateTimeFormat('th-TH-u-ca-buddhist', {
   timeZone: TZ,
@@ -12,7 +12,9 @@ const thaiFormat = new Intl.DateTimeFormat('th-TH-u-ca-buddhist', {
 
 /** 'YYYY-MM-DD' of the instant in Bangkok time. */
 export function bangkokDateKey(iso: string): string {
-  return keyFormat.format(new Date(iso));
+  const parts = keyFormat.formatToParts(new Date(iso));
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')}`;
 }
 
 /** '2026-12-11' → 'ศุกร์ 11 ธ.ค. 2569' */

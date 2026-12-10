@@ -21,7 +21,8 @@ describe('computeForm', () => {
 
   it('orders null kickoff before dated matches then by number', () => {
     const ms = [finished(5, 'A', 1, 'B', 0, day(3)), finished(9, 'A', 0, 'B', 1), finished(2, 'A', 0, 'B', 0)];
-    expect(computeForm('A', ms).map((f) => f.matchId)).toEqual(['m2', 'm9', 'm5']);
+    // m9 (no time, finished) takes m5's time and sorts after it; m2 has no earlier dated match
+    expect(computeForm('A', ms).map((f) => f.matchId)).toEqual(['m2', 'm5', 'm9']);
   });
 
   it('ignores unfinished matches and other teams', () => {
