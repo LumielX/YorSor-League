@@ -77,4 +77,8 @@ select results_eq($$select count(*)::int from public.division_versions v join t_
 select ok(exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'division_versions'),
   'division_versions is published to realtime');
 
+insert into public.seasons (name) values ('2570');
+select results_eq($$select count(*)::int from public.division_versions v join public.seasons s on s.id = v.season_id where s.name = '2570'$$,
+  array[5], 'new season gets a version row per division');
+
 select * from finish();
