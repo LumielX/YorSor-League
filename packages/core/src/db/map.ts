@@ -1,5 +1,5 @@
 // DB rows (snake_case, from Supabase) → @yorsor/core types. Pure; unit-tested.
-import type { DivisionId, Group, KnockoutRound, Match, MatchKind, MatchStatus, PointsRule, Stage, Team } from '@yorsor/core';
+import type { DivisionId, Group, KnockoutRound, Match, MatchKind, MatchStatus, PointsRule, Stage, Team } from '../types';
 
 export interface TeamRow { id: string; name: string; color: string; logo_path: string; group_id: string | null; eliminated_override: boolean | null }
 export interface GroupRow { id: string; name: string; qualifiers: number; tiebreak_order: string[] | null }

@@ -4,11 +4,11 @@
 import { createClient } from '@supabase/supabase-js';
 import {
   DIVISIONS, SPORTS, buildBracket, computeGroupTables, groupFixtures, homeSections, showDrawColumn,
+  toGroup, toMatch, toRule, toTeam, type GroupRow, type MatchRow, type RuleRow, type TeamRow,
   type BracketSize, type DivisionId, type GroupTable, type Match, type PointsRule, type Team,
 } from '@yorsor/core';
 import { cacheLife } from 'next/cache';
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from './env';
-import { toGroup, toMatch, toRule, toTeam, type GroupRow, type MatchRow, type RuleRow, type TeamRow } from './map';
 import { homeKey } from './versioning';
 
 const MATCH_COLS = 'id, division_id, number, kickoff_at, home_team_id, away_team_id, home_score, away_score, status, kind, forfeit_team_id, stage, round, slot, home_penalties, away_penalties, home_label, away_label';

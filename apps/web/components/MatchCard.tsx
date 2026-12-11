@@ -1,8 +1,6 @@
 import { ROUND_LABELS, formatThaiDate, formatTime, bangkokDateKey, matchOutcome, type Match, type SideOutcome, type Team } from '@yorsor/core';
+import { Badge, CheckIcon, TeamLogo } from '@yorsor/ui';
 import Link from 'next/link';
-import { Badge } from './Badge';
-import { CheckIcon } from './icons';
-import { TeamLogo } from './TeamLogo';
 
 export interface MatchCardProps {
   match: Match;

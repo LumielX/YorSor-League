@@ -1,0 +1,43 @@
+/* YorSor-League tokens — from design/mockups/base.css (direction: league standard, our brand) */
+@theme {
+  --font-sans: var(--font-prompt), system-ui, sans-serif;
+  --color-navy: #103d7a;
+  --color-navy-deep: #0b2a57;
+  --color-navy-ink: #0e2244;
+  --color-navy-soft: #8fa7d1;
+  --color-navy-tint: #e8eef8;
+  --color-gold: #edcf55;
+  --color-bg: #f3f5f9;
+  --color-card: #ffffff;
+  --color-line: #e4e8ef;
+  --color-line-soft: #f0f2f6;
+  --color-ink: #111827;
+  --color-ink-2: #4b5565;
+  --color-ink-3: #5e6878;
+  --color-faded: #6a7383;
+  --color-win: #1e7b45;
+  --color-win-tint: #e7f5ec;
+  --color-loss: #b42318;
+  --color-loss-tint: #fcebea;
+  --color-draw-tint: #eef0f3;
+  --color-live: #e5383b;
+  --color-live-ink: #b3191c;
+  --color-post: #8a6500;
+  --color-post-tint: #fff4d6;
+  --radius-card: 12px;
+}
+
+html { background: var(--color-bg); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-sans); font-size: 14px; line-height: 1.45; }
+::selection { background: var(--color-gold); color: var(--color-navy-ink); }
+:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; border-radius: 6px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* thin themed scrollbars for horizontally scrolling tables and the bracket */
+.scroll-x { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--color-navy-soft) transparent; }
+
+@keyframes live-pulse { 0%, 100% { box-shadow: 0 0 0 3px rgb(229 56 59 / .22); } 50% { box-shadow: 0 0 0 6px rgb(229 56 59 / .08); } }
+.live-dot { width: 7px; height: 7px; border-radius: 9999px; background: var(--color-live); animation: live-pulse 1.6s ease-in-out infinite; }
+@keyframes flash { from { background-color: rgb(237 207 85 / .45); } to { background-color: transparent; } }
+.just-changed { animation: flash 2.4s cubic-bezier(.16, 1, .3, 1); }
+@media (prefers-reduced-motion: reduce) { .live-dot, .just-changed { animation: none; } }
