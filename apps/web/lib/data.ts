@@ -9,12 +9,17 @@ import {
 import { cacheLife } from 'next/cache';
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from './env';
 import { toGroup, toMatch, toRule, toTeam, type GroupRow, type MatchRow, type RuleRow, type TeamRow } from './map';
+import { homeKey } from './versioning';
 
 const MATCH_COLS = 'id, division_id, number, kickoff_at, home_team_id, away_team_id, home_score, away_score, status, kind, forfeit_team_id, stage, round, slot, home_penalties, away_penalties, home_label, away_label';
 const TEAM_COLS = 'id, name, color, logo_path, group_id, eliminated_override, division_id';
 
 function db() {
-  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    // a hung Supabase must surface as the error page, not an endless skeleton
+    global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(8_000) }) },
+  });
 }
 
 function must<T>(res: { data: unknown; error: { message: string } | null }): T {
@@ -22,21 +27,40 @@ function must<T>(res: { data: unknown; error: { message: string } | null }): T {
   return res.data as T;
 }
 
-export interface Versions { season: { id: string; name: string } | null; versions: Partial<Record<DivisionId, number>> }
+export interface Versions {
+  season: { id: string; name: string } | null;
+  versions: Partial<Record<DivisionId, number>>;
+  /** when each division last changed */
+  updatedAt: Partial<Record<DivisionId, string>>;
+}
 
 /** Current season and each division's data version. Cached very briefly; this is what readers poll. */
 export async function getVersions(): Promise<Versions> {
   'use cache';
   cacheLife({ stale: 5, revalidate: 5, expire: 10 }); // idle >10 s → next read waits for fresh data (lone pollers never lag a cycle)
-  const client = db();
-  const season = must<{ id: string; name: string } | null>(await client.from('seasons').select('id, name').eq('is_current', true).maybeSingle());
-  if (!season) return { season: null, versions: {} };
-  const rows = must<{ division_id: string; version: number }[]>(await client.from('division_versions').select('division_id, version').eq('season_id', season.id));
-  return { season, versions: Object.fromEntries(rows.map((r) => [r.division_id, Number(r.version)])) };
+  return readVersions();
 }
 
-/** Uncached: the database's current version of one division (used only when a client reports a newer one). */
+async function readVersions(): Promise<Versions> {
+  const client = db();
+  const season = must<{ id: string; name: string } | null>(await client.from('seasons').select('id, name').eq('is_current', true).maybeSingle());
+  if (!season) return { season: null, versions: {}, updatedAt: {} };
+  const rows = must<{ division_id: string; version: number; updated_at: string }[]>(
+    await client.from('division_versions').select('division_id, version, updated_at').eq('season_id', season.id));
+  return {
+    season,
+    versions: Object.fromEntries(rows.map((r) => [r.division_id, Number(r.version)])),
+    updatedAt: Object.fromEntries(rows.map((r) => [r.division_id, r.updated_at])),
+  };
+}
+
+/**
+ * The database's current version of one division, cached for ~1 s per server instance: only consulted when a
+ * client reports a version newer than the 5 s cache, so a burst of realtime clients costs ~1 query per second.
+ */
 export async function getVersionNow(id: DivisionId): Promise<number> {
+  'use cache';
+  cacheLife({ stale: 1, revalidate: 1, expire: 2 });
   const client = db();
   const season = must<{ id: string } | null>(await client.from('seasons').select('id').eq('is_current', true).maybeSingle());
   if (!season) return 0;
@@ -48,10 +72,11 @@ export interface DivisionView {
   divisionId: DivisionId;
   sportLabel: string;
   divisionLabel: string;
+  seasonId: string | null;
   season: string | null;
   version: number;
-  /** when this version was first computed (≈ time of the last change) */
-  updatedAt: string;
+  /** when this division last changed */
+  updatedAt: string | null;
   rule: PointsRule;
   showPlayed: boolean;
   showDraw: boolean;
@@ -69,13 +94,14 @@ const labelsOf = (id: DivisionId) => {
   return { sportLabel: SPORTS.find((s) => s.key === d.sport)!.label, divisionLabel: d.label };
 };
 
-/** Everything a division page needs, computed once per (division, version). */
-export async function getDivisionView(id: DivisionId, version: number): Promise<DivisionView> {
+/** Everything a division page needs, computed once per (season, division, version). */
+export async function getDivisionView(
+  season: { id: string; name: string } | null, id: DivisionId, version: number, updatedAt: string | null,
+): Promise<DivisionView> {
   'use cache';
   cacheLife({ stale: 30, revalidate: 3600, expire: 86400 });
-  const { season } = await getVersions();
   const empty: DivisionView = {
-    divisionId: id, ...labelsOf(id), season: season?.name ?? null, version, updatedAt: new Date().toISOString(), rule: { win: 3, draw: 1, loss: 0 },
+    divisionId: id, ...labelsOf(id), seasonId: season?.id ?? null, season: season?.name ?? null, version, updatedAt, rule: { win: 3, draw: 1, loss: 0 },
     showPlayed: true, showDraw: true, teams: {}, teamGroup: {}, tables: [], ungrouped: [],
     fixtures: groupFixtures([]), bracket: null,
   };
@@ -117,15 +143,13 @@ export async function getDivisionView(id: DivisionId, version: number): Promise<
 }
 
 export interface CardMatch { match: Match; home: Team | null; away: Team | null; divisionId: DivisionId; groupName: string | null }
-export interface HomeView { live: CardMatch[]; dayKey: string | null; today: CardMatch[]; latest: CardMatch[] }
+export interface HomeView { key: string; live: CardMatch[]; dayKey: string | null; today: CardMatch[]; latest: CardMatch[] }
 
-/** Home page lists across every division; cached per (all versions, Bangkok day). */
-export async function getHomeView(versionKey: string, todayKey: string): Promise<HomeView> {
+/** Home page lists across every division; cached per (home key = season + all versions, Bangkok day). */
+export async function getHomeView(season: { id: string; name: string } | null, key: string, todayKey: string): Promise<HomeView> {
   'use cache';
   cacheLife({ stale: 30, revalidate: 3600, expire: 86400 });
-  void versionKey; // part of the cache key only
-  const { season } = await getVersions();
-  if (!season) return { live: [], dayKey: null, today: [], latest: [] };
+  if (!season) return { key, live: [], dayKey: null, today: [], latest: [] };
   const client = db();
   const [teamsRes, matchesRes, groupsRes] = await Promise.all([
     client.from('teams').select(TEAM_COLS).eq('season_id', season.id),
@@ -142,9 +166,16 @@ export async function getHomeView(versionKey: string, todayKey: string): Promise
       groupName: m.stage === 'group' && home?.groupId ? groupName.get(home.groupId) ?? null : null };
   };
   const s = homeSections(matches, `${todayKey}T00:00:00+07:00`, 8);
-  return { live: s.live.map(card), dayKey: s.dayKey, today: s.today.map(card), latest: s.latest.map(card) };
+  return { key, live: s.live.map(card), dayKey: s.dayKey, today: s.today.map(card), latest: s.latest.map(card) };
 }
 
 export function versionKeyOf(v: Versions): string {
-  return DIVISIONS.map((d) => v.versions[d.id] ?? 0).join('.');
+  return homeKey(v.season?.id ?? null, v.versions);
+}
+
+/** All versions, cached ~1 s: consulted only when a home client reports a key ahead of the 5 s cache. */
+export async function getVersionsNow(): Promise<Versions> {
+  'use cache';
+  cacheLife({ stale: 1, revalidate: 1, expire: 2 });
+  return readVersions();
 }

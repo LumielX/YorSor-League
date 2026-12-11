@@ -9,9 +9,8 @@ async function Lists() {
   await connection(); // "today" depends on the request time
   const todayKey = bangkokDateKey(new Date().toISOString());
   const versions = await getVersions();
-  const key = versionKeyOf(versions);
-  const data = await getHomeView(key, todayKey);
-  return <LiveHome initial={data} versionKey={key} todayKey={todayKey} />;
+  const data = await getHomeView(versions.season, versionKeyOf(versions), todayKey);
+  return <LiveHome initial={data} todayKey={todayKey} />;
 }
 
 export default function Home() {

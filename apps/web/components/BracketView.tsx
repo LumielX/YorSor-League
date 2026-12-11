@@ -1,4 +1,4 @@
-import { formatTime, type BracketMatchView, type SideView, type Team } from '@yorsor/core';
+import { bangkokDateKey, formatThaiDate, formatTime, type BracketMatchView, type SideView, type Team } from '@yorsor/core';
 import type { getDivisionView } from '@/lib/data';
 import { Badge } from './Badge';
 import { ChevronRight } from './icons';
@@ -32,7 +32,7 @@ function Box({ v, teams, final = false }: { v: BracketMatchView; teams: Record<s
     : m.status === 'in_progress' ? <Badge kind="live">กำลังแข่ง</Badge>
     : m.status === 'finished' ? (m.kind === 'bye' ? <Badge kind="bye">ชนะบาย</Badge> : 'จบแล้ว')
     : m.status === 'postponed' ? <Badge kind="post">เลื่อน</Badge>
-    : m.kickoffAt ? formatTime(m.kickoffAt) : null;
+    : m.kickoffAt ? `${formatThaiDate(bangkokDateKey(m.kickoffAt)).replace(/ \d{4}$/, '')} ${formatTime(m.kickoffAt)}` : null;
   return (
     <div className={`overflow-hidden rounded-[10px] bg-white text-[13px] ${final ? 'shadow-[0_0_0_2px_var(--color-gold),0_2px_8px_rgb(16_61_122/0.18)]' : 'shadow-[0_1px_3px_rgb(16_61_122/0.12)]'}`}>
       <div className="flex justify-between gap-2 px-2.5 pb-0.5 pt-1.5 text-[11px] text-ink-3">
@@ -53,8 +53,8 @@ export function BracketView({ bracket, teams }: { bracket: Bracket; teams: Recor
   return (
     <div className="pt-3">
       <p className="flex items-center gap-1.5 px-4 text-[12px] text-ink-3 lg:hidden">เลื่อนซ้าย-ขวาเพื่อดูทุกรอบ <ChevronRight /></p>
-      <div className="scroll-x pb-2 pt-2">
-        <div className="flex w-max gap-7 px-4" role="list" aria-label="สายแข่งรอบแพ้คัดออก">
+      <div className="scroll-x pb-2 pt-2" tabIndex={0} role="region" aria-label="สายแข่งรอบแพ้คัดออก (เลื่อนแนวนอนได้)">
+        <div className="flex w-max gap-7 px-4" role="list">
           {bracket.rounds.map((r, ri) => {
             const isFinal = r.round === 'final';
             const pairs = isFinal ? [r.matches] : Array.from({ length: r.matches.length / 2 }, (_, i) => r.matches.slice(2 * i, 2 * i + 2));

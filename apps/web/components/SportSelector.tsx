@@ -14,7 +14,7 @@ export function SportSelector({ basePath, sport, div, extra = {} }: {
             const on = s.key === sport;
             const keys = divisionsOf(s.key);
             return (
-              <Link key={s.key} href={href(s.key, keys.includes(div) ? div : keys[0]!)} aria-current={on ? 'page' : undefined}
+              <Link key={s.key} href={href(s.key, keys.includes(div) ? div : keys[0]!)} aria-current={on ? 'true' : undefined}
                 className={`py-2.5 ${on ? 'text-white shadow-[inset_0_-3px_0_var(--color-gold)]' : 'text-[#bfd0ee] hover:text-white'}`}>
                 {s.label}
               </Link>
@@ -27,7 +27,7 @@ export function SportSelector({ basePath, sport, div, extra = {} }: {
           const on = k === div;
           const label = DIVISIONS.find((d) => d.sport === sport && d.key === k)!.label;
           return (
-            <Link key={k} href={href(sport, k)} aria-current={on ? 'page' : undefined}
+            <Link key={k} href={href(sport, k)} aria-current={on ? 'true' : undefined}
               className={`rounded-full border px-4 py-1.5 font-medium ${on ? 'border-navy bg-navy text-white' : 'border-[#d5dbe6] bg-white text-navy hover:border-navy'}`}>
               {label}
             </Link>

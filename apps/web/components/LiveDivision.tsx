@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DivisionView } from '@/lib/data';
-import { useLive } from '@/lib/useLive';
+import { jitter, useLive } from '@/lib/useLive';
+import { shouldApply } from '@/lib/versioning';
 import { FixturesView, type FixturesTab } from './FixturesView';
 import { StandingsView } from './StandingsView';
 
@@ -18,20 +19,23 @@ export function LiveDivision({ initial, mode, tab = 'program', query = {} }: {
   if (initial !== prevInitial) {
     // a navigation (e.g. another tab) brought server data: keep whichever is newer
     setPrevInitial(initial);
-    if (initial.version > view.version) setView(initial);
+    if (shouldApply(view, initial)) setView(initial);
   }
 
-  const current = useRef(view.version);
-  useEffect(() => { current.current = view.version; }, [view.version]);
+  const current = useRef(view);
+  useEffect(() => { current.current = view; }, [view]);
 
-  const refresh = useCallback(async (version?: number) => {
-    if (version !== undefined && version <= current.current) return;
+  const refresh = useCallback(async (versions?: Record<string, number>) => {
+    const wanted = versions?.[initial.divisionId];
+    if (versions && (wanted === undefined || wanted <= current.current.version)) return;
     try {
+      if (wanted !== undefined) await jitter();
       // no-store: skip the browser's own HTTP cache; the CDN still answers from its shared cache
-      const res = await fetch(`/api/division/${initial.divisionId}${version ? `?v=${version}` : ''}`, { cache: 'no-store' });
+      const res = await fetch(`/api/division/${initial.divisionId}${wanted !== undefined ? `?v=${wanted}` : ''}`, { cache: 'no-store' });
       if (!res.ok) return;
       const next = (await res.json()) as DivisionView;
-      if (next.version > current.current) { current.current = next.version; setView(next); }
+      // responses can arrive out of order: only ever move forward
+      if (shouldApply(current.current, next)) { current.current = next; setView(next); }
     } catch { /* offline: keep showing the last data; the next signal or poll retries */ }
   }, [initial.divisionId]);
 

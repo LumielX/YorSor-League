@@ -13,11 +13,11 @@ async function Content({ searchParams }: { searchParams: PageProps<'/fixtures'>[
   const sp = await searchParams;
   const sel = parseSelection(String(sp.sport ?? ''), String(sp.div ?? ''));
   const tab: FixturesTab = TABS.some((t) => t.key === sp.tab) ? (sp.tab as FixturesTab) : 'program';
-  const { season, versions } = await getVersions();
-  const view = await getDivisionView(sel.divisionId, versions[sel.divisionId] ?? 0);
+  const { season, versions, updatedAt } = await getVersions();
+  const view = await getDivisionView(season, sel.divisionId, versions[sel.divisionId] ?? 0, updatedAt[sel.divisionId] ?? null);
   return (
     <>
-      <SiteHeader active="fixtures" subtitle={`ตารางแข่ง${season ? ` · ฤดูกาล ${season.name}` : ''}`} />
+      <SiteHeader active="fixtures" subtitle={`ตารางแข่ง${season ? ` · ฤดูกาล ${season.name}` : ''}`} query={{ sport: sel.sport, div: sel.div }} />
       <SportSelector basePath="/fixtures" sport={sel.sport} div={sel.div} extra={{ tab }} />
       <LiveDivision key={sel.divisionId} initial={view} mode="fixtures" tab={tab} query={{ sport: sel.sport, div: sel.div }} />
     </>

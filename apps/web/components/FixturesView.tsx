@@ -39,9 +39,10 @@ export function FixturesView({ view, tab, query }: { view: DivisionView; tab: Fi
   const hasProgram = f.inProgress.length + f.upcoming.length + f.postponed.length > 0;
   return (
     <div className="mx-auto max-w-5xl pb-10">
+      <h1 className="sr-only">ตารางแข่ง {view.sportLabel} {view.divisionLabel}</h1>
       <nav className="mx-4 mt-3 flex rounded-[10px] bg-[#e3e8f1] p-[3px]" aria-label="มุมมองตารางแข่ง">
         {TABS.map((t) => (
-          <Link key={t.key} href={`/fixtures?${new URLSearchParams({ ...query, tab: t.key })}`} aria-current={t.key === tab ? 'page' : undefined}
+          <Link key={t.key} href={`/fixtures?${new URLSearchParams({ ...query, tab: t.key })}`} aria-current={t.key === tab ? 'true' : undefined}
             className={`flex-1 rounded-lg py-[7px] text-center text-[13px] font-medium sm:text-[14px] ${t.key === tab ? 'bg-white text-navy shadow-[0_1px_2px_rgb(14_34_68/0.15)]' : 'text-ink-2'}`}>
             {t.label}
           </Link>

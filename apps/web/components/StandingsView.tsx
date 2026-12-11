@@ -62,7 +62,7 @@ function GroupSection({ t, view }: { t: GroupTable; view: DivisionView }) {
       {t.needsDecision && (
         <p className="mx-3 mb-2 rounded-[10px] bg-post-tint px-3 py-2 text-[12px] text-post">อันดับเท่ากันตรงเส้นเข้ารอบ รอกรรมการตัดสิน</p>
       )}
-      <div className="scroll-x mx-3 rounded-card bg-card shadow-[0_1px_3px_rgb(16_61_122/0.10)]">
+      <div className="scroll-x mx-3 rounded-card bg-card shadow-[0_1px_3px_rgb(16_61_122/0.10)]" tabIndex={0} role="region" aria-label={`ตารางคะแนนสาย ${t.group.name} (เลื่อนแนวนอนได้)`}>
         <table className="w-full min-w-[600px] border-separate border-spacing-0">
           <thead>
             <tr>
@@ -97,7 +97,7 @@ export function StandingsView({ view }: { view: DivisionView }) {
     <div className="mx-auto max-w-5xl pb-10">
       <div className="flex items-baseline justify-between px-4 pt-4">
         <h1 className="text-[18px] font-semibold text-navy-ink">{view.sportLabel} {view.divisionLabel} · รอบแบ่งสาย</h1>
-        {hasTeams && <span className="text-[12px] text-ink-3">อัปเดต {formatTime(view.updatedAt)} น.</span>}
+        {hasTeams && view.updatedAt && <span className="text-[12px] text-ink-3">อัปเดต {formatTime(view.updatedAt)} น.</span>}
       </div>
       {!hasTeams && <p className="px-4 py-10 text-center text-ink-2">ยังไม่มีทีมในประเภทนี้</p>}
       {view.tables.map((t) => <GroupSection key={t.group.id} t={t} view={view} />)}

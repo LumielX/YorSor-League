@@ -11,11 +11,11 @@ export const metadata = { title: 'อันดับ' };
 async function Content({ searchParams }: { searchParams: PageProps<'/standings'>['searchParams'] }) {
   const sp = await searchParams;
   const sel = parseSelection(String(sp.sport ?? ''), String(sp.div ?? ''));
-  const { season, versions } = await getVersions();
-  const view = await getDivisionView(sel.divisionId, versions[sel.divisionId] ?? 0);
+  const { season, versions, updatedAt } = await getVersions();
+  const view = await getDivisionView(season, sel.divisionId, versions[sel.divisionId] ?? 0, updatedAt[sel.divisionId] ?? null);
   return (
     <>
-      <SiteHeader active="standings" subtitle={`ตารางคะแนน${season ? ` · ฤดูกาล ${season.name}` : ''}`} />
+      <SiteHeader active="standings" subtitle={`ตารางคะแนน${season ? ` · ฤดูกาล ${season.name}` : ''}`} query={{ sport: sel.sport, div: sel.div }} />
       <SportSelector basePath="/standings" sport={sel.sport} div={sel.div} />
       <LiveDivision key={sel.divisionId} initial={view} mode="standings" />
     </>

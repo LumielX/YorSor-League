@@ -45,7 +45,9 @@ function Row({ team, placeholder, score, pens, outcome, forfeited, bye }: {
 export function MatchCard({ match: m, home, away, groupName, tag, href, showDate }: MatchCardProps) {
   const o = matchOutcome(m);
   const stageLabel = m.stage === 'knockout' && m.round ? ROUND_LABELS[m.round] : groupName ? `สาย ${groupName}` : null;
-  const when = m.kickoffAt ? `${showDate ? `${formatThaiDate(bangkokDateKey(m.kickoffAt))} ` : ''}${formatTime(m.kickoffAt)}` : null;
+  // postponed matches sit outside the day groups, so their new time always carries its date
+  const withDate = showDate || m.status === 'postponed';
+  const when = m.kickoffAt ? `${withDate ? `${formatThaiDate(bangkokDateKey(m.kickoffAt))} ` : ''}${formatTime(m.kickoffAt)}` : null;
   const showScores = m.kind === 'normal' && (m.status === 'in_progress' || m.status === 'finished');
   const penalties = m.homePenalties !== null && m.awayPenalties !== null;
 

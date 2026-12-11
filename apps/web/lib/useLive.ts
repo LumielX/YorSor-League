@@ -1,63 +1,46 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { LiveController, type LiveStatus, type VersionMap } from './liveController';
 import { browserClient } from './supabase-browser';
 
-const POLL_MS = 15_000;
-const DEBOUNCE_MS = 800;
-
-/**
- * Keeps a page fresh (spec §11): listens to `division_versions` over Supabase Realtime and calls
- * `onSignal(newVersion?)`; if the channel cannot connect, polls every 15 s instead. Everything stops
- * while the tab is hidden and resumes (with an immediate refresh) when it becomes visible.
- */
-export function useLive({ divisionId, onSignal }: { divisionId: string | null; onSignal: (version?: number) => void }) {
+/** Wires LiveController (tested separately) to Supabase Realtime and the page's visibility. */
+export function useLive({ divisionId, onSignal }: { divisionId: string | null; onSignal: (versions: VersionMap | undefined) => void }) {
   const signal = useRef(onSignal);
   useEffect(() => { signal.current = onSignal; });
 
   useEffect(() => {
     const supabase = browserClient();
-    let channel: ReturnType<typeof supabase.channel> | null = null;
-    let poll: ReturnType<typeof setInterval> | null = null;
-    let debounce: ReturnType<typeof setTimeout> | null = null;
-    let latest: number | undefined;
-
-    const fire = (v?: number) => {
-      if (v !== undefined) latest = Math.max(latest ?? 0, v);
-      if (debounce) clearTimeout(debounce);
-      debounce = setTimeout(() => signal.current(latest), DEBOUNCE_MS);
-    };
-    const startPolling = () => { poll ??= setInterval(() => signal.current(undefined), POLL_MS); };
-    const stopPolling = () => { if (poll) clearInterval(poll); poll = null; };
-
-    const connect = () => {
-      channel = supabase
-        .channel(`versions:${divisionId ?? 'all'}`)
-        .on('postgres_changes',
-          { event: 'UPDATE', schema: 'public', table: 'division_versions', ...(divisionId ? { filter: `division_id=eq.${divisionId}` } : {}) },
-          (payload) => fire(Number((payload.new as { version?: number }).version)))
-        .subscribe((status) => {
-          if (status === 'SUBSCRIBED') stopPolling();
-          else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') startPolling();
-        });
-    };
-    const disconnect = () => {
-      stopPolling();
-      if (debounce) clearTimeout(debounce);
-      if (channel) supabase.removeChannel(channel);
-      channel = null;
-    };
-    const onVisibility = () => {
-      if (document.visibilityState === 'hidden') disconnect();
-      else { signal.current(undefined); if (new URLSearchParams(location.search).get('live') === 'poll') startPolling(); else connect(); }
-    };
-
-    // `?live=poll` forces the fallback path (useful to test what viewers beyond the realtime limit get)
-    if (new URLSearchParams(location.search).get('live') === 'poll') startPolling();
-    else connect();
-    // the first render may come from a just-expired cache entry: check once shortly after load
-    const firstCheck = setTimeout(() => signal.current(undefined), 2_000);
+    const controller = new LiveController({
+      forcePoll: new URLSearchParams(location.search).get('live') === 'poll',
+      signal: (v) => signal.current(v),
+      open(onVersion, onStatus) {
+        // unique topic per session: realtime-js hands back a still-leaving channel when a topic is reused
+        const channel = supabase
+          .channel(`versions:${divisionId ?? 'all'}:${crypto.randomUUID()}`)
+          .on('postgres_changes',
+            { event: 'UPDATE', schema: 'public', table: 'division_versions', ...(divisionId ? { filter: `division_id=eq.${divisionId}` } : {}) },
+            (payload) => {
+              const row = payload.new as { division_id?: string; version?: number };
+              if (row.division_id) onVersion(row.division_id, Number(row.version));
+            })
+          .subscribe((status) => onStatus(status as LiveStatus));
+        return { close: () => { void supabase.removeChannel(channel); } };
+      },
+      async read() {
+        let q = supabase.from('division_versions').select('division_id, version, seasons!inner(is_current)').eq('seasons.is_current', true);
+        if (divisionId) q = q.eq('division_id', divisionId);
+        const { data, error } = await q;
+        if (error) throw error;
+        return Object.fromEntries((data ?? []).map((r) => [r.division_id as string, Number(r.version)]));
+      },
+    });
+    const onVisibility = () => controller.setVisible(document.visibilityState === 'visible');
+    controller.start();
     document.addEventListener('visibilitychange', onVisibility);
-    return () => { clearTimeout(firstCheck); document.removeEventListener('visibilitychange', onVisibility); disconnect(); };
+    return () => { document.removeEventListener('visibilitychange', onVisibility); controller.stop(); };
   }, [divisionId]);
 }
+
+/** Spread simultaneous refetches over ~1.5 s so one save does not reach the server as one spike. */
+export const jitter = () => new Promise((r) => setTimeout(r, Math.random() * 1_500));

@@ -1,9 +1,11 @@
 import Link from 'next/link';
 
-export function SiteHeader({ subtitle, active }: { subtitle?: string; active?: 'standings' | 'fixtures' }) {
+export function SiteHeader({ subtitle, active, query }: { subtitle?: string; active?: 'standings' | 'fixtures'; query?: { sport: string; div: string } }) {
+  // keep the viewer's sport/division when switching between standings and fixtures
+  const qs = query ? `?${new URLSearchParams(query)}` : '';
   const nav = [
-    { href: '/standings', key: 'standings', label: 'อันดับ' },
-    { href: '/fixtures', key: 'fixtures', label: 'ตารางแข่ง' },
+    { href: `/standings${qs}`, key: 'standings', label: 'อันดับ' },
+    { href: `/fixtures${qs}`, key: 'fixtures', label: 'ตารางแข่ง' },
   ] as const;
   return (
     <header className="bg-navy-deep text-white">

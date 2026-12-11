@@ -1,21 +1,34 @@
 'use client';
 
+import { DIVISIONS } from '@yorsor/core';
 import { useCallback, useRef, useState } from 'react';
 import type { HomeView as Data } from '@/lib/data';
-import { useLive } from '@/lib/useLive';
+import { jitter, useLive } from '@/lib/useLive';
+import { homeKey, isAhead, parseHomeKey } from '@/lib/versioning';
 import { HomeView } from './HomeView';
 
-export function LiveHome({ initial, versionKey, todayKey }: { initial: Data; versionKey: string; todayKey: string }) {
+export function LiveHome({ initial, todayKey }: { initial: Data; todayKey: string }) {
   const [data, setData] = useState(initial);
-  const key = useRef(versionKey);
-  const refresh = useCallback(async () => {
+  const shown = useRef(initial.key);
+
+  const refresh = useCallback(async (versions?: Record<string, number>) => {
+    let url = '/api/home';
+    if (versions) {
+      const cur = parseHomeKey(shown.current);
+      const merged = Object.fromEntries(DIVISIONS.map((d, i) => [d.id, Math.max(cur.versions[i] ?? 0, versions[d.id] ?? 0)]));
+      const wanted = homeKey(cur.seasonId === '-' ? null : cur.seasonId, merged);
+      if (!isAhead(wanted, shown.current)) return;
+      url += `?k=${encodeURIComponent(wanted)}`;
+      await jitter();
+    }
     try {
-      const res = await fetch(`/api/home?k=${encodeURIComponent(key.current)}`, { cache: 'no-store' });
+      const res = await fetch(url, { cache: 'no-store' });
       if (!res.ok) return;
-      const next = (await res.json()) as Data & { versionKey: string };
-      if (next.versionKey !== key.current) { key.current = next.versionKey; setData(next); }
+      const next = (await res.json()) as Data;
+      if (isAhead(next.key, shown.current)) { shown.current = next.key; setData(next); }
     } catch { /* keep last data */ }
   }, []);
+
   useLive({ divisionId: null, onSignal: refresh });
   return <HomeView data={data} todayKey={todayKey} />;
 }
