@@ -7,6 +7,7 @@ from (values
   ('00000000-0000-0000-0000-0000000000a2', 'futsal-lower', 'รีวิว B'),
   ('00000000-0000-0000-0000-0000000000a3', 'futsal-lower', 'รีวิว ไม่มีแมตช์')
 ) v(id, div, name);
+select pg_temp.group_of('futsal-lower', 'T1', array['00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2']::uuid[]);
 insert into public.matches (id, season_id, division_id, number, home_team_id, away_team_id, status, kickoff_at, home_score, away_score)
 values ('00000000-0000-0000-0000-0000000000c1', (select id from public.seasons where is_current), 'futsal-lower', 9001,
         '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', 'finished', now(), 2, 2);
@@ -22,6 +23,9 @@ select lives_ok($$update public.teams set name = 'รีวิว A ใหม่
   'team with matches can still be renamed');
 
 -- 2. draw check when a match moves division
+select pg_temp.as_service();
+update public.points_rules set draw = null where division_id = 'basketball-lower';
+select pg_temp.as_user('coach@yorsor.ac.th');
 select throws_ok($$update public.matches set division_id = 'basketball-lower' where id = '00000000-0000-0000-0000-0000000000c1'$$,
   'P0001', 'draw_not_allowed', 'draw re-checked when match moves to a no-draw division');
 
@@ -46,12 +50,12 @@ select is(public.is_admin(), true, 'confirmed whitelisted email is admin');
 
 -- 6. new season copies the current season's points rules
 select pg_temp.as_service();
-update public.points_rules set win = 3 where division_id = 'futsal-lower' and season_id = (select id from public.seasons where is_current);
+update public.points_rules set win = 4 where division_id = 'futsal-lower' and season_id = (select id from public.seasons where is_current);
 insert into public.seasons (name) values ('2570');
 select results_eq($$select pr.division_id, pr.win, pr.draw, pr.loss from public.points_rules pr join public.seasons s on s.id = pr.season_id
   where s.name = '2570' order by pr.division_id$$,
-  $$values ('basketball-lower', 1, null::int, 0), ('basketball-upper', 1, null::int, 0), ('basketball-women', 1, null::int, 0),
-           ('futsal-lower', 3, 1, 0), ('futsal-upper', 2, 1, 0)$$,
+  $$values ('basketball-lower', 3, null::int, 0), ('basketball-upper', 3, 1, 0), ('basketball-women', 3, 1, 0),
+           ('futsal-lower', 4, 1, 0), ('futsal-upper', 3, 1, 0)$$,
   'new season copies current points rules');
 
 select * from finish();

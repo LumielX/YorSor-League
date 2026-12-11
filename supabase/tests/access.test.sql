@@ -4,6 +4,7 @@ select * from no_plan();
 insert into public.teams (id, season_id, division_id, name, color, logo_path)
 select v.id::uuid, (select id from public.seasons where is_current), 'futsal-lower', v.name, '#103D7A', 'x.webp'
 from (values ('00000000-0000-0000-0000-0000000000a1', 'ทีม A'), ('00000000-0000-0000-0000-0000000000a2', 'ทีม B')) v(id, name);
+select pg_temp.group_of('futsal-lower', 'T1', array['00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2']::uuid[]);
 insert into public.matches (id, season_id, division_id, number, home_team_id, away_team_id, status, kickoff_at)
 values ('00000000-0000-0000-0000-0000000000c1', (select id from public.seasons where is_current), 'futsal-lower', 9001,
         '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', 'scheduled', now());

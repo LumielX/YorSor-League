@@ -10,6 +10,8 @@ from (values
   ('00000000-0000-0000-0000-0000000000b1', 'basketball-lower', 'บาส A'),
   ('00000000-0000-0000-0000-0000000000b2', 'basketball-lower', 'บาส B')
 ) v(id, div, name);
+select pg_temp.group_of('futsal-lower', 'T1', array['00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000a3']::uuid[]);
+select pg_temp.group_of('basketball-lower', 'T1', array['00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000b2']::uuid[]);
 insert into public.matches (id, season_id, division_id, number, home_team_id, away_team_id, status, kickoff_at, home_score, away_score)
 values ('00000000-0000-0000-0000-0000000000c1', (select id from public.seasons where is_current), 'futsal-lower', 9001,
         '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2', 'in_progress', now(), 1, 0);
@@ -20,6 +22,7 @@ select throws_ok($$insert into public.matches (season_id, division_id, number, h
   values ((select id from public.seasons where is_current), 'futsal-lower', 9002,
           '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000b1', 'scheduled', now())$$,
   'P0001', 'team_not_in_division', 'rejects team from another division');
+update public.points_rules set draw = null where division_id = 'basketball-lower';
 select throws_ok($$insert into public.matches (season_id, division_id, number, home_team_id, away_team_id, status, kickoff_at, home_score, away_score)
   values ((select id from public.seasons where is_current), 'basketball-lower', 9001,
           '00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000b2', 'finished', now(), 50, 50)$$,

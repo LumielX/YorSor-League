@@ -7,11 +7,11 @@ select results_eq($$select name from public.seasons where is_current$$, array['2
 select results_eq(
   $$select pr.win, pr.draw, pr.loss from public.points_rules pr join public.seasons s on s.id = pr.season_id
     where s.is_current and pr.division_id = 'basketball-women'$$,
-  $$values (1, null::int, 0)$$, 'basketball default rule');
+  $$values (3, 1, 0)$$, 'basketball default rule (provisional, same as futsal)');
 select results_eq(
   $$select pr.win, pr.draw, pr.loss from public.points_rules pr join public.seasons s on s.id = pr.season_id
     where s.is_current and pr.division_id = 'futsal-lower'$$,
-  $$values (2, 1, 0)$$, 'futsal default rule');
+  $$values (3, 1, 0)$$, 'futsal default rule');
 select results_eq($$select role from public.admins where email = 'narawit_lue2@yorsor.ac.th'$$, array['super_admin'], 'owner is super admin');
 select results_eq('select count(*)::int from public.division_versions', array[5], 'version row per division');
 select results_eq('select show_played from public.settings', array[true], 'played column shown by default');
@@ -25,6 +25,8 @@ from (values
   ('00000000-0000-0000-0000-0000000000a2', 'futsal-lower', 'ม.1/2 ทดสอบ B'),
   ('00000000-0000-0000-0000-0000000000b1', 'basketball-lower', 'ม.1/1 บาส')
 ) v(id, div, name);
+select pg_temp.group_of('futsal-lower', 'T1', array['00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a2']::uuid[]);
+select pg_temp.group_of('basketball-lower', 'T1', array['00000000-0000-0000-0000-0000000000b1']::uuid[]);
 
 select throws_ok(
   $$insert into public.teams (season_id, division_id, name, color, logo_path)

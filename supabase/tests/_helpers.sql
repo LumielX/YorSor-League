@@ -26,3 +26,16 @@ begin
   perform set_config('role', 'postgres', true);
   perform set_config('request.jwt.claims', '', true);
 end $$;
+
+-- Creates (or reuses) a group in the current season and puts the given teams in it. Runs as service.
+create or replace function pg_temp.group_of(p_division text, p_name text, p_teams uuid[]) returns uuid language plpgsql as $$
+declare gid uuid;
+begin
+  perform set_config('role', 'postgres', true);
+  insert into public.groups (season_id, division_id, name)
+  values ((select id from public.seasons where is_current), p_division, p_name)
+  on conflict (season_id, division_id, name) do update set name = excluded.name
+  returning id into gid;
+  update public.teams set group_id = gid where id = any (p_teams);
+  return gid;
+end $$;
