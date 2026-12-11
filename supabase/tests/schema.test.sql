@@ -3,15 +3,10 @@ select * from no_plan();
 select has_table('public', 'matches', 'matches exists');
 select has_table('public', 'audit_log', 'audit_log exists');
 select results_eq('select count(*)::int from public.divisions', array[5], 'five divisions');
-select results_eq($$select name from public.seasons where is_current$$, array['2569'], 'current season 2569');
-select results_eq(
-  $$select pr.win, pr.draw, pr.loss from public.points_rules pr join public.seasons s on s.id = pr.season_id
-    where s.is_current and pr.division_id = 'basketball-women'$$,
-  $$values (3, 1, 0)$$, 'basketball default rule (provisional, same as futsal)');
-select results_eq(
-  $$select pr.win, pr.draw, pr.loss from public.points_rules pr join public.seasons s on s.id = pr.season_id
-    where s.is_current and pr.division_id = 'futsal-lower'$$,
-  $$values (3, 1, 0)$$, 'futsal default rule');
+select results_eq($$select name from public.seasons where is_current$$, array['2570'], 'current season 2570');
+-- values are the admins' to change; the season just needs one rule per division
+select results_eq($$select count(*)::int from public.points_rules pr join public.seasons s on s.id = pr.season_id where s.is_current$$,
+  array[5], 'current season has a points rule for every division');
 select results_eq($$select role from public.admins where email = 'narawit_lue2@yorsor.ac.th'$$, array['super_admin'], 'owner is super admin');
 select results_eq('select count(*)::int from public.division_versions', array[5], 'version row per division');
 select results_eq('select show_played from public.settings', array[true], 'played column shown by default');
@@ -89,6 +84,6 @@ select lives_ok(
 select throws_ok($$insert into public.admins(email, role) values ('x@gmail.com', 'admin')$$, '23514', null, 'admin email must be yorsor');
 select lives_ok($$insert into public.admins(email, role) values ('Coach@YorSor.ac.th', 'admin')$$, 'school email accepted (any case)');
 select throws_ok($$insert into public.admins(email, role) values ('coach@yorsor.ac.th', 'admin')$$, '23505', null, 'admin emails are case-insensitive unique');
-select throws_ok($$insert into public.seasons(name, is_current) values ('2570', true)$$, '23505', null, 'only one current season');
+select throws_ok($$insert into public.seasons(name, is_current) values ('2596', true)$$, '23505', null, 'only one current season');
 
 select * from finish();

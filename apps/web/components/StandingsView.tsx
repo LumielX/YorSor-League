@@ -117,7 +117,7 @@ export function StandingsView({ view }: { view: DivisionView }) {
         <p className="flex flex-wrap gap-x-4 gap-y-1 px-4 pt-4 text-[12px] text-ink-2">
           <span><span className="mr-1.5 inline-block h-3 w-1 bg-navy align-[-2px]" />เข้ารอบแพ้คัดออก{qualifiers.length === 1 ? ` (${qualifiers[0]} ทีมแรกของสาย)` : ''}</span>
           <span>เลขอันดับซ้ำ = อันดับร่วม</span>
-          <span>เลื่อนตารางไปทางขวาเพื่อดูสถิติทั้งหมด</span>
+          <span className="md:hidden">เลื่อนตารางไปทางขวาเพื่อดูสถิติทั้งหมด</span>
         </p>
       )}
     </div>

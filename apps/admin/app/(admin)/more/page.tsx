@@ -10,7 +10,7 @@ export default async function More() {
   const items = [
     { href: '/rules', label: 'กติกาแต้ม' },
     { href: '/settings', label: 'ตั้งค่าการแสดงผล' },
-    ...(role === 'super_admin' ? [{ href: '/admins', label: 'รายชื่อแอดมิน' }, { href: '/log', label: 'ประวัติการแก้ไข (log)' }, { href: '/seasons', label: 'ฤดูกาล' }] : []),
+    ...(role === 'super_admin' ? [{ href: '/admins', label: 'รายชื่อแอดมิน' }, { href: '/log', label: 'ประวัติการแก้ไข (log)' }, { href: '/seasons', label: 'ฤดูกาล' }, { href: '/reset', label: 'ล้างข้อมูลทดสอบ' }] : []),
   ];
   return (
     <>

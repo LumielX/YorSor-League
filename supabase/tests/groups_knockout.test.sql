@@ -22,8 +22,13 @@ create temp table t_ids as select
 grant select on t_ids to authenticated, anon;
 
 -- defaults -----------------------------------------------------------------------
-select results_eq($$select distinct win, draw, loss from public.points_rules pr join public.seasons s on s.id = pr.season_id where s.is_current$$,
+-- a season created with no current season to copy from gets 3/1/0 everywhere (admins may change the live rules)
+select pg_temp.as_service();
+update public.seasons set is_current = false where is_current;
+insert into public.seasons (name) values ('2598');
+select results_eq($$select distinct win, draw, loss from public.points_rules pr join public.seasons s on s.id = pr.season_id where s.name = '2598'$$,
   $$values (3, 1, 0)$$, 'defaults are 3/1/0 for every division');
+update public.seasons set is_current = true where id = (select season from t_ids);
 
 -- groups ---------------------------------------------------------------------------
 select throws_ok($$update public.teams set group_id = (select g1 from t_ids) where id = '00000000-0000-0000-0000-0000000000b1'$$,
