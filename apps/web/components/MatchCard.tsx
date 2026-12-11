@@ -58,8 +58,9 @@ export function MatchCard({ match: m, home, away, groupName, tag, href, showDate
   const body = (
     <>
       <div className="flex items-center gap-2 px-3.5 pb-1 pt-2.5 text-[12px] text-ink-3">
-        {tag && <span className="font-semibold text-navy">{tag}</span>}
-        <span className="truncate">{[stageLabel, `นัดที่ ${m.number}`, m.status === 'in_progress' && when ? `เริ่ม ${when}` : null].filter(Boolean).join(' · ')}</span>
+        {tag && <span className="shrink-0 whitespace-nowrap font-semibold text-navy">{tag}</span>}
+        {/* wraps instead of truncating, so the start time of a live match is never cut off */}
+        <span className="min-w-0">{[stageLabel, `นัดที่ ${m.number}`, m.status === 'in_progress' && when ? `เริ่ม ${when}` : null].filter(Boolean).join(' · ')}</span>
         <span className="ml-auto flex shrink-0 items-center">{right}</span>
       </div>
       <Row team={home} placeholder={m.homeLabel ?? 'ยังไม่ทราบทีม'} score={showScores ? m.homeScore : null} pens={penalties ? m.homePenalties : null}

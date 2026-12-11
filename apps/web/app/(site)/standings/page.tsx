@@ -15,7 +15,7 @@ async function Content({ searchParams }: { searchParams: PageProps<'/standings'>
   const view = await getDivisionView(season, sel.divisionId, versions[sel.divisionId] ?? 0, updatedAt[sel.divisionId] ?? null);
   return (
     <>
-      <SiteHeader active="standings" subtitle={`ตารางคะแนน${season ? ` · ฤดูกาล ${season.name}` : ''}`} query={{ sport: sel.sport, div: sel.div }} />
+      <SiteHeader active="standings" subtitle={`อันดับ${season ? ` · ฤดูกาล ${season.name}` : ''}`} query={{ sport: sel.sport, div: sel.div }} />
       <SportSelector basePath="/standings" sport={sel.sport} div={sel.div} />
       <LiveDivision key={sel.divisionId} initial={view} mode="standings" />
     </>

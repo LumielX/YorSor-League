@@ -17,7 +17,7 @@ function Side({ s, teams, bye }: { s: SideView; teams: Record<string, Team>; bye
       </span>
       {s.score !== null && (
         <span className={`num font-bold ${s.outcome === 'win' ? 'text-win' : s.outcome === 'loss' ? 'font-medium text-loss' : ''}`}>
-          {s.score}{s.penalties !== null && <span className="ml-1 text-[11px] font-medium text-ink-2">({s.penalties})</span>}
+          {s.score}{s.penalties !== null && <span className="ml-1 text-[12px] font-medium text-ink-2">({s.penalties})</span>}
         </span>
       )}
     </div>
@@ -33,7 +33,7 @@ function Box({ v, teams, final = false }: { v: BracketMatchView; teams: Record<s
     : m.kickoffAt ? `${formatThaiDate(bangkokDateKey(m.kickoffAt)).replace(/ \d{4}$/, '')} ${formatTime(m.kickoffAt)}` : null;
   return (
     <div className={`overflow-hidden rounded-[10px] bg-white text-[13px] ${final ? 'shadow-[0_0_0_2px_var(--color-gold),0_2px_8px_rgb(16_61_122/0.18)]' : 'shadow-[0_1px_3px_rgb(16_61_122/0.12)]'}`}>
-      <div className="flex justify-between gap-2 px-2.5 pb-0.5 pt-1.5 text-[11px] text-ink-3">
+      <div className="flex justify-between gap-2 px-2.5 pb-0.5 pt-1.5 text-[12px] text-ink-3">
         <span>คู่ที่ {v.slot}{m ? ` · นัดที่ ${m.number}` : ''}</span><span>{right}</span>
       </div>
       <Side s={v.home} teams={teams} bye={false} />
@@ -58,7 +58,7 @@ export function BracketView({ bracket, teams }: { bracket: Bracket; teams: Recor
             const pairs = isFinal ? [r.matches] : Array.from({ length: r.matches.length / 2 }, (_, i) => r.matches.slice(2 * i, 2 * i + 2));
             return (
               <section key={r.round} className="flex w-[200px] flex-col" role="listitem" aria-label={r.label}>
-                <h3 className={`pb-2.5 pt-1 text-center text-[13px] font-semibold ${isFinal ? 'text-navy' : 'text-navy-ink'}`}>{r.label}</h3>
+                <h2 className={`pb-2.5 pt-1 text-center text-[13px] font-semibold ${isFinal ? 'text-navy' : 'text-navy-ink'}`}>{r.label}</h2>
                 <div className="relative flex flex-col justify-around" style={{ height }}>
                   {pairs.map((pair, pi) => (
                     <div key={pi} className="relative flex flex-1 flex-col justify-around">
@@ -73,7 +73,7 @@ export function BracketView({ bracket, teams }: { bracket: Bracket; teams: Recor
                   ))}
                   {isFinal && (
                     <div className="absolute inset-x-0 bottom-0">
-                      <h3 className="pb-1.5 text-center text-[12px] font-semibold text-ink-2">ชิงอันดับ 3</h3>
+                      <h2 className="pb-1.5 text-center text-[12px] font-semibold text-ink-2">ชิงอันดับ 3</h2>
                       <Box v={bracket.third} teams={teams} />
                     </div>
                   )}

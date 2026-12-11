@@ -1,3 +1,6 @@
 @import "tailwindcss";
 @import "../../../packages/ui/src/theme.css";
 @source "../../../packages/ui/src";
+
+/* placeholders are hints, but must still be readable (WCAG AA 4.5:1 on white) */
+::placeholder { color: var(--color-ink-3); opacity: 1; }
