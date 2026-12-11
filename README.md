@@ -219,7 +219,7 @@
 | Framework | Next.js | Next.js |
 | Environment Variables | `NEXT_PUBLIC_SUPABASE_URL`<br>`NEXT_PUBLIC_SUPABASE_ANON_KEY` | `NEXT_PUBLIC_SUPABASE_URL`<br>`NEXT_PUBLIC_SUPABASE_ANON_KEY`<br>`NEXT_PUBLIC_AUTH_MODE` = `both` (หรือ `google` / `otp`) |
 
-- `NEXT_PUBLIC_SUPABASE_URL` เอาจาก Supabase **Project Settings → Data API → Project URL**
+- `NEXT_PUBLIC_SUPABASE_URL` = `https://nqqpljlhtomzhrkynpoa.supabase.co` พอดีแค่นี้ **ห้ามมี `/rest/v1/` ต่อท้าย** (หน้า Data API ของ Supabase แสดงแบบมี `/rest/v1/` ต้องตัดออก ไม่งั้นเว็บขึ้น "โหลดข้อมูลไม่สำเร็จ")
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` เอาจาก **Project Settings → API Keys → Publishable key** (ห้ามใส่ Secret key ในเว็บเด็ดขาด)
 - เว็บสาธารณะมี Cron (`apps/web/vercel.json`) เรียก `/api/keepalive` วันละครั้ง กัน Supabase แผนฟรีหยุดตัวเองเมื่อไม่มีคนใช้ 7 วัน
 - เว็บแอดมินตั้ง `noindex` ไว้แล้ว ไม่ขึ้นใน Google
