@@ -47,7 +47,9 @@ const LINE = 'border-[#b9c4d6]';
 /** Rounds as columns, left → right; each pair is joined to the next round by bracket lines. Third place sits under the final. */
 export function BracketView({ bracket, teams }: { bracket: Bracket; teams: Record<string, Team> }) {
   const firstCount = bracket.rounds[0]!.matches.length;
-  const height = Math.max(firstCount, 2) * 112;
+  // The final is centred and the third-place match hangs below it, so half the column must fit
+  // half a box + gap + heading + box (≈ 180px); a 4-team bracket alone would only give 224px.
+  const height = Math.max(firstCount * 112, 380);
   return (
     <div className="pt-3">
       <p className="flex items-center gap-1.5 px-4 text-[12px] text-ink-3 lg:hidden">เลื่อนซ้าย-ขวาเพื่อดูทุกรอบ <ChevronRight /></p>
@@ -62,7 +64,15 @@ export function BracketView({ bracket, teams }: { bracket: Bracket; teams: Recor
                 <div className="relative flex flex-col justify-around" style={{ height }}>
                   {pairs.map((pair, pi) => (
                     <div key={pi} className="relative flex flex-1 flex-col justify-around">
-                      {pair.map((v) => <Box key={v.slot} v={v} teams={teams} final={isFinal} />)}
+                      {pair.map((v) => isFinal ? (
+                        <div key={v.slot} className="relative">
+                          <Box v={v} teams={teams} final />
+                          <div className="absolute inset-x-0 top-full mt-4">
+                            <h2 className="pb-1.5 text-center text-[12px] font-semibold text-ink-2">ชิงอันดับ 3</h2>
+                            <Box v={bracket.third} teams={teams} />
+                          </div>
+                        </div>
+                      ) : <Box key={v.slot} v={v} teams={teams} />)}
                       {!isFinal && ri < bracket.rounds.length - 1 && (
                         <>
                           <span aria-hidden className={`absolute -right-[15px] bottom-1/4 top-1/4 w-[14px] rounded-r-md border-2 border-l-0 ${LINE}`} />
@@ -71,12 +81,6 @@ export function BracketView({ bracket, teams }: { bracket: Bracket; teams: Recor
                       )}
                     </div>
                   ))}
-                  {isFinal && (
-                    <div className="absolute inset-x-0 bottom-0">
-                      <h2 className="pb-1.5 text-center text-[12px] font-semibold text-ink-2">ชิงอันดับ 3</h2>
-                      <Box v={bracket.third} teams={teams} />
-                    </div>
-                  )}
                 </div>
               </section>
             );
