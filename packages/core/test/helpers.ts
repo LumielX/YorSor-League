@@ -4,7 +4,7 @@ export function makeTeam(id: string, over: Partial<Team> = {}): Team {
   return { id, name: id, color: '#103D7A', logoUrl: null, groupId: 'G', eliminatedOverride: null, ...over };
 }
 
-export function makeMatch(over: Partial<Match> & { homeTeamId: string }): Match {
+export function makeMatch(over: Partial<Match> & { homeTeamId: string | null }): Match {
   return {
     id: over.id ?? `m-${Math.random().toString(36).slice(2, 10)}`,
     divisionId: 'futsal-lower',

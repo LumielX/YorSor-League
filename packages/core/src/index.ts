@@ -11,3 +11,4 @@ export * from './fixtures/group';
 export * from './matches/number';
 export * from './matches/validate';
 export * from './standings/groups';
+export * from './knockout/bracket';

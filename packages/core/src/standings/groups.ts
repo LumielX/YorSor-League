@@ -1,3 +1,4 @@
+import { knockoutEliminated } from '../knockout/bracket';
 import type { Group, GroupTable, Match, PointsRule, StandingRow, Team } from '../types';
 import { computeStandings } from './index';
 import type { Tiebreaker } from './rank';
@@ -61,6 +62,7 @@ export function eliminatedTeams(groups: Group[], teams: Team[], matches: Match[]
     if (!r.complete) continue;
     for (const row of r.rows) if (!row.qualifies && !r.tiedTeamIds.includes(row.teamId)) out.add(row.teamId);
   }
+  for (const id of knockoutEliminated(matches)) out.add(id);
   for (const t of teams) {
     if (t.eliminatedOverride === true) out.add(t.id);
     if (t.eliminatedOverride === false) out.delete(t.id);
