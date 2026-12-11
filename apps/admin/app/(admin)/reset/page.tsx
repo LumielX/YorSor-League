@@ -19,7 +19,7 @@ export default async function Reset() {
   return (
     <>
       <PageHead title="ล้างข้อมูลทดสอบ" />
-      <ResetPanel seasonId={season.id} seasonName={season.name} counts={{ matches, teams, groups, log }} />
+      <ResetPanel seasonName={season.name} counts={{ matches, teams, groups, log }} />
     </>
   );
 }

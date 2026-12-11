@@ -1,4 +1,5 @@
 // Super-admin "clear test data" helpers.
+import { UserError } from './errors';
 
 /** Word the super admin must type before any clear button works. */
 export const RESET_WORD = 'ยืนยันลบ';
@@ -18,6 +19,9 @@ export async function removeFolder(bucket: Bucket, folder: string): Promise<numb
     if (!paths.length) return removed;
     const res = await bucket.remove(paths);
     if (res.error) throw res.error;
-    removed += paths.length;
+    // storage answers 200 with nothing removed when it refuses (or the entry is a sub-folder): stop, don't spin
+    const gone = Array.isArray(res.data) ? res.data.length : 0;
+    if (!gone) throw new UserError('ลบไฟล์โลโก้ไม่ได้ (ไม่มีสิทธิ์ หรือมีโฟลเดอร์ย่อย)');
+    removed += gone;
   }
 }

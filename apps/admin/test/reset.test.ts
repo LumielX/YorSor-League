@@ -43,3 +43,13 @@ describe('reset errors and confirmation word', () => {
     expect(RESET_WORD).toBe('ยืนยันลบ');
   });
 });
+
+describe('removeFolder stops when nothing can be removed', () => {
+  it('a remove that deletes nothing (RLS refusal or a sub-folder) ends with an error instead of looping', async () => {
+    const stuck = {
+      async list() { return { data: [{ name: 'a.webp' }], error: null }; },
+      async remove() { return { data: [], error: null }; },
+    };
+    await expect(removeFolder(stuck, 's1')).rejects.toBeTruthy();
+  });
+});

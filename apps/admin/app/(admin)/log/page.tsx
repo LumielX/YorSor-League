@@ -6,8 +6,8 @@ import { currentAdmin } from '@/lib/supabase/server';
 
 export const metadata = { title: 'ประวัติการแก้ไข' };
 
-const TABLES: Record<string, string> = { matches: 'แมตช์', teams: 'ทีม', groups: 'สาย', brackets: 'สายแข่ง', points_rules: 'กติกาแต้ม', settings: 'ตั้งค่า', admins: 'แอดมิน', seasons: 'ฤดูกาล' };
-const OPS: Record<string, string> = { INSERT: 'เพิ่ม', UPDATE: 'แก้', DELETE: 'ลบ' };
+const TABLES: Record<string, string> = { matches: 'แมตช์', teams: 'ทีม', groups: 'สาย', brackets: 'สายแข่ง', points_rules: 'กติกาแต้ม', settings: 'ตั้งค่า', admins: 'แอดมิน', seasons: 'ฤดูกาล', audit_log: 'ประวัติการแก้ไขทั้งหมด' };
+const OPS: Record<string, string> = { INSERT: 'เพิ่ม', UPDATE: 'แก้', DELETE: 'ลบ', CLEAR: 'ลบ' };
 
 export default async function Log({ searchParams }: PageProps<'/log'>) {
   const sp = await searchParams;

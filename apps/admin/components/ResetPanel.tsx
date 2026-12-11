@@ -16,7 +16,7 @@ const ACTIONS: { id: Action; title: string; detail: (c: Counts, season: string) 
   },
   {
     id: 'all', title: 'ล้างทีม สาย และการแข่งขันทั้งหมด', button: 'ล้างทั้งหมด',
-    detail: (c, s) => `ลบแมตช์ ${c.matches} นัด ทีม ${c.teams} ทีม (พร้อมโลโก้) สาย ${c.groups} สาย และสายแข่งของฤดูกาล ${s} ทุกประเภทกีฬา · กติกาแต้ม ตั้งค่า และรายชื่อแอดมินยังอยู่`,
+    detail: (c, s) => `ลบแมตช์ ${c.matches} นัด ทีม ${c.teams} ทีม (พร้อมไฟล์โลโก้ รวมโลโก้ข้อมูลตัวอย่าง) สาย ${c.groups} สาย และสายแข่งของฤดูกาล ${s} ทุกประเภทกีฬา · กติกาแต้ม ตั้งค่า และรายชื่อแอดมินยังอยู่`,
   },
   {
     id: 'log', title: 'ลบประวัติการแก้ไข (log) ทั้งหมด', button: 'ลบ log ทั้งหมด',
@@ -24,12 +24,27 @@ const ACTIONS: { id: Action; title: string; detail: (c: Counts, season: string) 
   },
 ];
 
-export function ResetPanel({ seasonId, seasonName, counts }: { seasonId: string; seasonName: string; counts: Counts }) {
+/** Logo files of the cleared season, plus the sample-data logos (they live under sample/). */
+async function removeLogos(seasonId: string): Promise<number> {
+  const bucket = browserClient().storage.from('team-logos');
+  return (await removeFolder(bucket, seasonId)) + (await removeFolder(bucket, 'sample'));
+}
+
+export function ResetPanel({ seasonName, counts }: { seasonName: string; counts: Counts }) {
   const router = useRouter();
   const [word, setWord] = useState('');
-  const [busy, setBusy] = useState<Action | null>(null);
+  const [busy, setBusy] = useState<Action | 'logos' | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [logoRetry, setLogoRetry] = useState<string | null>(null); // season whose logo files are still there
   const armed = word.trim() === RESET_WORD;
+
+  async function retryLogos() {
+    if (!logoRetry) return;
+    setBusy('logos');
+    try { setMsg({ ok: true, text: `ลบไฟล์โลโก้แล้ว ${await removeLogos(logoRetry)} ไฟล์` }); setLogoRetry(null); }
+    catch (err) { setMsg({ ok: false, text: `ลบไฟล์โลโก้ไม่สำเร็จ: ${thaiError(err)}` }); }
+    setBusy(null);
+  }
 
   async function run(a: (typeof ACTIONS)[number]) {
     if (!armed || !confirm(`${a.title}?\nย้อนกลับไม่ได้`)) return;
@@ -43,13 +58,16 @@ export function ResetPanel({ seasonId, seasonName, counts }: { seasonId: string;
       } else {
         const { data, error } = await supabase.rpc('reset_competition', { p_scope: a.id });
         if (error) throw error;
-        const r = data as { matches: number; teams: number; groups: number };
-        let text = a.id === 'results' ? `ลบแมตช์แล้ว ${r.matches} นัด` : `ลบแมตช์ ${r.matches} นัด ทีม ${r.teams} ทีม สาย ${r.groups} สายแล้ว`;
+        const r = data as { season: string; matches: number; teams: number; groups: number };
+        const text = a.id === 'results' ? `ลบแมตช์แล้ว ${r.matches} นัด` : `ลบแมตช์ ${r.matches} นัด ทีม ${r.teams} ทีม สาย ${r.groups} สายแล้ว`;
         if (a.id === 'all') {
-          try { text += ` · ลบไฟล์โลโก้ ${await removeFolder(supabase.storage.from('team-logos'), seasonId)} ไฟล์`; }
-          catch (err) { text += ` · แต่ลบไฟล์โลโก้ไม่สำเร็จ (${thaiError(err)}) กดล้างทั้งหมดอีกครั้งเพื่อลองใหม่`; }
-        }
-        setMsg({ ok: true, text });
+          // logos of the season the database actually cleared (it may differ from the one this page loaded)
+          try { setMsg({ ok: true, text: `${text} · ลบไฟล์โลโก้ ${await removeLogos(r.season)} ไฟล์` }); }
+          catch (err) {
+            setLogoRetry(r.season);
+            setMsg({ ok: false, text: `${text} แต่ลบไฟล์โลโก้ไม่สำเร็จ (${thaiError(err)}) กด "ลองลบไฟล์โลโก้อีกครั้ง"` });
+          }
+        } else setMsg({ ok: true, text });
       }
       setWord('');
       router.refresh();
@@ -69,6 +87,12 @@ export function ResetPanel({ seasonId, seasonName, counts }: { seasonId: string;
         <input value={word} onChange={(e) => setWord(e.target.value)} autoComplete="off" className="mt-1 h-12 w-full rounded-[10px] border border-line px-3 text-[16px]" />
       </label>
       {msg && <p role="status" className={`rounded-[10px] px-4 py-2.5 text-[14px] ${msg.ok ? 'bg-navy-tint text-navy' : 'bg-post-tint text-loss'}`}>{msg.text}</p>}
+      {logoRetry && (
+        <button type="button" onClick={retryLogos} disabled={busy !== null}
+          className="h-12 w-full rounded-[10px] border-[1.5px] border-loss bg-white font-semibold text-loss disabled:opacity-40">
+          {busy === 'logos' ? 'กำลังลบ…' : 'ลองลบไฟล์โลโก้อีกครั้ง'}
+        </button>
+      )}
       {ACTIONS.map((a) => (
         <section key={a.id} className="rounded-card bg-white p-3 shadow-[0_1px_3px_rgb(16_61_122/0.10)]">
           <h2 className="font-semibold text-navy-ink">{a.title}</h2>

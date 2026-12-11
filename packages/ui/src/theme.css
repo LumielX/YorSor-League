@@ -30,8 +30,10 @@
 html { background: var(--color-bg); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
 body { font-family: var(--font-sans); font-size: 14px; line-height: 1.45; }
 ::selection { background: var(--color-gold); color: var(--color-navy-ink); }
-/* two-tone ring: the gold shows on the navy header, the navy outline on light surfaces (≥3:1 on both) */
-:focus-visible { outline: 3px solid var(--color-navy); outline-offset: 3px; box-shadow: 0 0 0 3px var(--color-gold); border-radius: 6px; }
+/* focus ring: navy on light surfaces, gold inside the navy header/bars (≥3:1 on both).
+   Outline only — a box-shadow here would hide elements' own selected-state shadows while focused. */
+:focus-visible { outline: 3px solid var(--color-navy); outline-offset: 2px; }
+:is(.bg-navy, .bg-navy-deep, .bg-navy-ink) :focus-visible { outline-color: var(--color-gold); }
 .num { font-variant-numeric: tabular-nums; }
 
 /* thin themed scrollbars for horizontally scrolling tables and the bracket */
