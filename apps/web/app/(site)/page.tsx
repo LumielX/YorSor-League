@@ -2,15 +2,16 @@ import { bangkokDateKey } from '@yorsor/core';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
-import { HomeView } from '@/components/HomeView';
+import { LiveHome } from '@/components/LiveHome';
 import { getHomeView, getVersions, versionKeyOf } from '@/lib/data';
 
 async function Lists() {
   await connection(); // "today" depends on the request time
   const todayKey = bangkokDateKey(new Date().toISOString());
   const versions = await getVersions();
-  const data = await getHomeView(versionKeyOf(versions), todayKey);
-  return <HomeView data={data} todayKey={todayKey} />;
+  const key = versionKeyOf(versions);
+  const data = await getHomeView(key, todayKey);
+  return <LiveHome initial={data} versionKey={key} todayKey={todayKey} />;
 }
 
 export default function Home() {

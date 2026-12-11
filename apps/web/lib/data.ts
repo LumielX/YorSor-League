@@ -27,12 +27,21 @@ export interface Versions { season: { id: string; name: string } | null; version
 /** Current season and each division's data version. Cached very briefly; this is what readers poll. */
 export async function getVersions(): Promise<Versions> {
   'use cache';
-  cacheLife({ stale: 5, revalidate: 5, expire: 60 });
+  cacheLife({ stale: 5, revalidate: 5, expire: 10 }); // idle >10 s → next read waits for fresh data (lone pollers never lag a cycle)
   const client = db();
   const season = must<{ id: string; name: string } | null>(await client.from('seasons').select('id, name').eq('is_current', true).maybeSingle());
   if (!season) return { season: null, versions: {} };
   const rows = must<{ division_id: string; version: number }[]>(await client.from('division_versions').select('division_id, version').eq('season_id', season.id));
   return { season, versions: Object.fromEntries(rows.map((r) => [r.division_id, Number(r.version)])) };
+}
+
+/** Uncached: the database's current version of one division (used only when a client reports a newer one). */
+export async function getVersionNow(id: DivisionId): Promise<number> {
+  const client = db();
+  const season = must<{ id: string } | null>(await client.from('seasons').select('id').eq('is_current', true).maybeSingle());
+  if (!season) return 0;
+  const row = must<{ version: number } | null>(await client.from('division_versions').select('version').eq('season_id', season.id).eq('division_id', id).maybeSingle());
+  return Number(row?.version ?? 0);
 }
 
 export interface DivisionView {

@@ -2,7 +2,7 @@ import { parseSelection } from '@yorsor/core';
 import { Suspense } from 'react';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SportSelector } from '@/components/SportSelector';
-import { StandingsView } from '@/components/StandingsView';
+import { LiveDivision } from '@/components/LiveDivision';
 import { PageSkeleton } from '@/components/PageSkeleton';
 import { getDivisionView, getVersions } from '@/lib/data';
 
@@ -17,7 +17,7 @@ async function Content({ searchParams }: { searchParams: PageProps<'/standings'>
     <>
       <SiteHeader active="standings" subtitle={`ตารางคะแนน${season ? ` · ฤดูกาล ${season.name}` : ''}`} />
       <SportSelector basePath="/standings" sport={sel.sport} div={sel.div} />
-      <StandingsView view={view} />
+      <LiveDivision initial={view} mode="standings" />
     </>
   );
 }

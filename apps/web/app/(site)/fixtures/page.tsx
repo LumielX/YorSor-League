@@ -1,6 +1,7 @@
 import { parseSelection } from '@yorsor/core';
 import { Suspense } from 'react';
-import { FixturesView, TABS, type FixturesTab } from '@/components/FixturesView';
+import { TABS, type FixturesTab } from '@/components/FixturesView';
+import { LiveDivision } from '@/components/LiveDivision';
 import { PageSkeleton } from '@/components/PageSkeleton';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SportSelector } from '@/components/SportSelector';
@@ -18,7 +19,7 @@ async function Content({ searchParams }: { searchParams: PageProps<'/fixtures'>[
     <>
       <SiteHeader active="fixtures" subtitle={`ตารางแข่ง${season ? ` · ฤดูกาล ${season.name}` : ''}`} />
       <SportSelector basePath="/fixtures" sport={sel.sport} div={sel.div} extra={{ tab }} />
-      <FixturesView view={view} tab={tab} query={{ sport: sel.sport, div: sel.div }} />
+      <LiveDivision initial={view} mode="fixtures" tab={tab} query={{ sport: sel.sport, div: sel.div }} />
     </>
   );
 }
