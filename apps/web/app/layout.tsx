@@ -29,7 +29,10 @@ export const viewport: Viewport = { themeColor: '#103d7a' };
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="th" className={prompt.variable}>
-      <body className="min-h-dvh">{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        <div className="flex-1">{children}</div>
+        <footer className="py-7 text-center text-[12px] text-ink-3">Created by Narawit Luekhajon</footer>
+      </body>
     </html>
   );
 }

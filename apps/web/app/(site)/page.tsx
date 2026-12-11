@@ -42,7 +42,6 @@ export default function Home() {
           <Lists />
         </Suspense>
       </main>
-      <footer className="py-7 text-center text-[12px] text-ink-3">Created by Narawit Luekhajon</footer>
     </>
   );
 }
