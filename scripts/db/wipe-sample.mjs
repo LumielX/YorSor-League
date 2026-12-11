@@ -10,11 +10,13 @@ export async function wipeSample() {
     await db.query('begin');
     const m = await db.query('delete from public.matches where is_sample');
     const t = await db.query('delete from public.teams where is_sample');
+    const b = await db.query('delete from public.brackets where is_sample');
+    const g = await db.query('delete from public.groups where is_sample');
     await db.query(`delete from public.audit_log
-      where actor_email = 'system' and table_name in ('teams', 'matches')
+      where actor_email = 'system' and table_name in ('teams', 'matches', 'groups', 'brackets')
         and (new_data ->> 'is_sample' = 'true' or old_data ->> 'is_sample' = 'true')`); // only script-made noise, never a user's action
     await db.query('commit');
-    console.log(`removed ${m.rowCount} sample matches, ${t.rowCount} sample teams`);
+    console.log(`removed ${m.rowCount} sample matches, ${t.rowCount} sample teams, ${g.rowCount} sample groups, ${b.rowCount} sample brackets`);
   } catch (e) {
     await db.query('rollback');
     throw e;

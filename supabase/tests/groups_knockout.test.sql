@@ -1,5 +1,9 @@
 select * from no_plan();
 
+-- independent of sample data: start futsal-lower without a bracket (rolled back afterwards)
+delete from public.matches where division_id = 'futsal-lower' and stage = 'knockout';
+delete from public.brackets where division_id = 'futsal-lower';
+
 insert into public.teams (id, season_id, division_id, name, color, logo_path)
 select v.id::uuid, (select id from public.seasons where is_current), v.div, v.name, '#103D7A', 'x.webp'
 from (values
