@@ -32,5 +32,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|icon.png|school-logo-160.webp|favicon.ico).*)'],
+  matcher: ['/((?!_next/static|_next/image|icon.png|school-logo-160.webp|favicon.ico|opengraph-image).*)'],
 };

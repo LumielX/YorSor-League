@@ -13,6 +13,15 @@ export const metadata: Metadata = {
   title: { default: 'YorSor-League', template: '%s · YorSor-League' },
   description: 'อันดับและตารางแข่งกีฬาภายใน โรงเรียนหาดใหญ่วิทยาลัยสมบูรณ์กุลกันยา',
   icons: { icon: '/icon.png' },
+  // Link previews (LINE, Facebook, Discord). The image is app/opengraph-image.png.
+  openGraph: {
+    type: 'website',
+    locale: 'th_TH',
+    siteName: 'YorSor-League',
+    title: 'YorSor-League',
+    description: 'อันดับและตารางแข่งกีฬาภายใน โรงเรียนหาดใหญ่วิทยาลัยสมบูรณ์กุลกันยา',
+  },
+  twitter: { card: 'summary_large_image' },
 };
 
 export const viewport: Viewport = { themeColor: '#103d7a' };
