@@ -1,0 +1,21 @@
+import type { Metadata, Viewport } from 'next';
+import { Prompt } from 'next/font/google';
+import './globals.css';
+
+const prompt = Prompt({ variable: '--font-prompt', subsets: ['thai', 'latin'], weight: ['400', '500', '600', '700', '800'], display: 'swap' });
+
+export const metadata: Metadata = {
+  title: { default: 'หลังบ้าน · YorSor-League', template: '%s · หลังบ้าน YorSor-League' },
+  robots: { index: false, follow: false },
+  icons: { icon: '/icon.png' },
+};
+
+export const viewport: Viewport = { themeColor: '#0e2244' };
+
+export default function RootLayout({ children }: LayoutProps<'/'>) {
+  return (
+    <html lang="th" className={prompt.variable}>
+      <body className="min-h-dvh">{children}</body>
+    </html>
+  );
+}

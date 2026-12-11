@@ -1,6 +1,6 @@
 import { formatTime, type GroupTable, type StandingRow, type Team } from '@yorsor/core';
 import type { DivisionView } from '@/lib/data';
-import { TeamLogo } from './TeamLogo';
+import { TeamLogo } from '@yorsor/ui';
 
 const FORM_STYLE = { W: 'bg-win', D: 'bg-[#6a7383]', L: 'bg-loss' } as const;
 const FORM_TEXT = { W: 'ช', D: 'ส', L: 'พ' } as const;

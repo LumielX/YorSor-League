@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { logoUrl, toGroup, toMatch, toRule, toTeam } from '@/lib/map';
+import { logoUrl, toGroup, toMatch, toRule, toTeam } from '../src/index';
 
 const BASE = 'https://example.supabase.co';
 

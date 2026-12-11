@@ -20,8 +20,5 @@
     "@supabase/supabase-js": "^2.120.0",
     "pg": "^8.23.1",
     "typescript": "^5.9.3"
-  },
-  "overrides": {
-    "typescript": "5.9.3"
   }
 }
