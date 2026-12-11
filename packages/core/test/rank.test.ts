@@ -38,9 +38,9 @@ describe('computeStandings ranking', () => {
   });
 
   it('eliminated teams go last with null rank', () => {
-    const teams = [makeTeam('E', { eliminated: true }), makeTeam('A'), makeTeam('B')];
+    const teams = [makeTeam('E'), makeTeam('A'), makeTeam('B')];
     const ms = [bye(1, 'E'), bye(2, 'E'), finished(3, 'A', 1, 'B', 0)];
-    const rows = computeStandings(teams, ms, R2);
+    const rows = computeStandings(teams, ms, R2, { eliminated: new Set(['E']) });
     expect(order(rows)).toEqual(['A', 'B', 'E']);
     expect(rows[2]).toMatchObject({ rank: null, eliminated: true, points: 4 });
   });

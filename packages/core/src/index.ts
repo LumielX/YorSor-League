@@ -10,3 +10,4 @@ export * from './format/thaiDate';
 export * from './fixtures/group';
 export * from './matches/number';
 export * from './matches/validate';
+export * from './standings/groups';

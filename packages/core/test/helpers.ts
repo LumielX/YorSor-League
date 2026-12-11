@@ -1,7 +1,7 @@
 import type { Match, Team } from '../src/types';
 
 export function makeTeam(id: string, over: Partial<Team> = {}): Team {
-  return { id, name: id, color: '#103D7A', logoUrl: null, eliminated: false, ...over };
+  return { id, name: id, color: '#103D7A', logoUrl: null, groupId: 'G', eliminatedOverride: null, ...over };
 }
 
 export function makeMatch(over: Partial<Match> & { homeTeamId: string }): Match {
@@ -16,6 +16,13 @@ export function makeMatch(over: Partial<Match> & { homeTeamId: string }): Match 
     status: 'scheduled',
     kind: 'normal',
     forfeitTeamId: null,
+    stage: 'group',
+    round: null,
+    slot: null,
+    homePenalties: null,
+    awayPenalties: null,
+    homeLabel: null,
+    awayLabel: null,
     ...over,
   };
 }

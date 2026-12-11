@@ -1,6 +1,6 @@
 import type { Match, PointsRule, StandingRow, Team } from '../types';
 
-export type TeamStats = Omit<StandingRow, 'rank' | 'form'>;
+export type TeamStats = Omit<StandingRow, 'rank' | 'form' | 'qualifies'>;
 
 function empty(team: Team): TeamStats {
   return {
@@ -13,7 +13,7 @@ function empty(team: Team): TeamStats {
     goalsAgainst: 0,
     goalDiff: 0,
     points: 0,
-    eliminated: team.eliminated,
+    eliminated: false,
   };
 }
 
@@ -26,7 +26,7 @@ export function computeStats(teams: Team[], matches: Match[], rule: PointsRule):
 
   for (const m of matches) {
     if (m.status !== 'finished') continue;
-    const home = stats.get(m.homeTeamId);
+    const home = m.homeTeamId === null ? undefined : stats.get(m.homeTeamId);
     if (!home) continue;
 
     if (m.kind === 'bye') {

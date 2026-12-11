@@ -10,7 +10,7 @@ export const DEFAULT_TIEBREAKERS: Tiebreaker[] = ['points', 'goalDiff', 'goalsFo
 function headToHeadPoints(group: StandingRow[], teams: Team[], matches: Match[], rule: PointsRule): Map<string, number> {
   const ids = new Set(group.map((r) => r.teamId));
   const inGroup = matches.filter(
-    (m) => m.kind !== 'bye' && ids.has(m.homeTeamId) && m.awayTeamId !== null && ids.has(m.awayTeamId),
+    (m) => m.kind !== 'bye' && m.homeTeamId !== null && ids.has(m.homeTeamId) && m.awayTeamId !== null && ids.has(m.awayTeamId),
   );
   const stats = computeStats(teams.filter((t) => ids.has(t.id)), inGroup, rule);
   return new Map([...stats].map(([id, s]) => [id, s.points]));
