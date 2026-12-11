@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { thaiError } from '@/lib/errors';
 import { browserClient } from '@/lib/supabase/browser';
+import { ensureChanged } from '@/lib/write';
 
 export function BracketEditor({ size, matches, teams, seasonId, divisionId }: {
   size: number | null; matches: Match[]; teams: Record<string, Team>; seasonId: string; divisionId: string;
@@ -15,16 +16,21 @@ export function BracketEditor({ size, matches, teams, seasonId, divisionId }: {
   const [msg, setMsg] = useState<string | null>(null);
   const done = (m: string) => { setMsg(m); router.refresh(); };
 
+  const koCount = matches.filter((m) => m.stage === 'knockout').length;
   async function setSize(n: number) {
+    if (size === n) return;
+    if (size && koCount) { setMsg(`เปลี่ยนขนาดไม่ได้ เพราะมีแมตช์รอบแพ้คัดออกแล้ว ${koCount} นัด — ลบแมตช์เหล่านั้นก่อน`); return; }
     const db = browserClient().from('brackets');
-    const { error } = size ? await db.update({ size: n }).eq('season_id', seasonId).eq('division_id', divisionId)
-      : await db.insert({ season_id: seasonId, division_id: divisionId, size: n });
-    done(error ? thaiError(error) : `ตั้งสายแข่ง ${n} ทีมแล้ว`);
+    try {
+      ensureChanged(size ? await db.update({ size: n }).eq('season_id', seasonId).eq('division_id', divisionId).select('size')
+        : await db.insert({ season_id: seasonId, division_id: divisionId, size: n }).select('size'));
+      done(`ตั้งสายแข่ง ${n} ทีมแล้ว`);
+    } catch (err) { done(thaiError(err)); }
   }
   async function remove() {
     if (!confirm('ลบสายแข่งของประเภทนี้?')) return;
-    const { error } = await browserClient().from('brackets').delete().eq('season_id', seasonId).eq('division_id', divisionId);
-    done(error ? thaiError(error) : 'ลบสายแข่งแล้ว');
+    if (koCount) { setMsg(`ลบไม่ได้ เพราะมีแมตช์รอบแพ้คัดออกแล้ว ${koCount} นัด`); return; }
+    try { ensureChanged(await browserClient().from('brackets').delete().eq('season_id', seasonId).eq('division_id', divisionId).select('size')); done('ลบสายแข่งแล้ว'); } catch (err) { done(thaiError(err)); }
   }
 
   const view = size ? buildBracket(size as BracketSize, matches) : null;

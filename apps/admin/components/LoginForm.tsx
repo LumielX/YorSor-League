@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { AuthMode } from '@/lib/env';
 import { isSchoolEmail, thaiError } from '@/lib/errors';
+import { safeNext } from '@/lib/safeNext';
 import { browserClient } from '@/lib/supabase/browser';
 
 export function LoginForm({ mode, next }: { mode: AuthMode; next: string }) {
@@ -42,7 +43,7 @@ export function LoginForm({ mode, next }: { mode: AuthMode; next: string }) {
     const { error } = await browserClient().auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.trim(), type: 'email' });
     setBusy(false);
     if (error) setMsg('รหัสไม่ถูกต้องหรือหมดอายุ');
-    else router.replace(next);
+    else router.replace(safeNext(next));
   }
 
   const input = 'h-12 w-full rounded-[10px] border border-[#cbd3e1] bg-white px-4 text-[16px] focus:border-navy';

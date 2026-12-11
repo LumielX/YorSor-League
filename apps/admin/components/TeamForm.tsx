@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { thaiError } from '@/lib/errors';
 import { checkImageFile, toLogoWebp } from '@/lib/image';
 import { browserClient } from '@/lib/supabase/browser';
+import { ensureChanged } from '@/lib/write';
 
 const PRESETS = ['#1E5FB8', '#D9822B', '#2E8B57', '#7B3FA0', '#B8323A', '#3A3F47', '#0E9AA7', '#C79A00', '#C2185B', '#6B4E2E'];
 const field = 'h-12 w-full rounded-[10px] border border-[#cbd3e1] bg-white px-3 text-[16px] focus:border-navy';
@@ -42,19 +43,18 @@ export function TeamForm({ team, seasonId, divisionId, groups, hasMatches }: {
       const supabase = browserClient();
       let logo_path: string | undefined;
       if (file) {
-        const blob = await toLogoWebp(file);
-        logo_path = `${seasonId}/${crypto.randomUUID()}.webp`; // new name every upload → no stale CDN copy
-        const up = await supabase.storage.from('team-logos').upload(logo_path, blob, { contentType: 'image/webp' });
+        const { blob, ext } = await toLogoWebp(file);
+        logo_path = `${seasonId}/${crypto.randomUUID()}.${ext}`; // new name every upload → no stale CDN copy
+        const up = await supabase.storage.from('team-logos').upload(logo_path, blob, { contentType: blob.type });
         if (up.error) throw up.error;
       }
       const row = { name: clean, color, group_id: groupId || null, eliminated_override: override === 'auto' ? null : override === 'out', ...(logo_path ? { logo_path } : {}) };
-      const res = team
-        ? await supabase.from('teams').update(row).eq('id', team.id)
-        : await supabase.from('teams').insert({ ...row, season_id: seasonId, division_id: divisionId });
-      if (res.error) throw res.error;
+      ensureChanged(team
+        ? await supabase.from('teams').update(row).eq('id', team.id).select('id')
+        : await supabase.from('teams').insert({ ...row, season_id: seasonId, division_id: divisionId }).select('id'));
       router.push(`/teams?div=${divisionId}`); router.refresh();
     } catch (err) {
-      setMsg(err instanceof Error && !('code' in err) ? err.message : thaiError(err));
+      setMsg(thaiError(err));
       setBusy(false);
     }
   }
@@ -62,9 +62,10 @@ export function TeamForm({ team, seasonId, divisionId, groups, hasMatches }: {
   async function remove() {
     if (!team || !confirm(`ลบทีม "${team.name}"? ลบแล้วกู้คืนไม่ได้`)) return;
     setBusy(true);
-    const { error } = await browserClient().from('teams').delete().eq('id', team.id);
-    setBusy(false);
-    if (error) setMsg(thaiError(error)); else { router.push(`/teams?div=${divisionId}`); router.refresh(); }
+    try {
+      ensureChanged(await browserClient().from('teams').delete().eq('id', team.id).select('id'));
+      router.push(`/teams?div=${divisionId}`); router.refresh();
+    } catch (err) { setMsg(thaiError(err)); setBusy(false); }
   }
 
   const shown: Team = { id: 'preview', name, color, logoUrl: preview, groupId: null, eliminatedOverride: null };
@@ -84,9 +85,9 @@ export function TeamForm({ team, seasonId, divisionId, groups, hasMatches }: {
         <div className="mt-1 flex flex-wrap items-center gap-2">
           {PRESETS.map((c) => (
             <button key={c} type="button" aria-label={`สี ${c}`} aria-pressed={c === color} onClick={() => setColor(c)}
-              className={`size-10 rounded-full ${c === color ? 'ring-[3px] ring-navy ring-offset-2' : ''}`} style={{ backgroundColor: c }} />
+              className={`size-11 rounded-full ${c === color ? 'ring-[3px] ring-navy ring-offset-2' : ''}`} style={{ backgroundColor: c }} />
           ))}
-          <input type="color" value={color} onChange={(e) => setColor(e.target.value.toUpperCase())} aria-label="เลือกสีเอง" className="size-10 rounded-full" />
+          <input type="color" value={color} onChange={(e) => setColor(e.target.value.toUpperCase())} aria-label="เลือกสีเอง" className="size-11 rounded-full" />
         </div>
       </fieldset>
       <label className={lbl}>สาย

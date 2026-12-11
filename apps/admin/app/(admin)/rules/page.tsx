@@ -2,12 +2,12 @@ import { DIVISIONS } from '@yorsor/core';
 import { PageHead } from '@/components/PageHead';
 import { RulesEditor } from '@/components/RulesEditor';
 import { divisionLabel } from '@/lib/data';
-import { serverClient } from '@/lib/supabase/server';
+import { requireAdmin } from '@/lib/data';
 
 export const metadata = { title: 'กติกาแต้ม' };
 
 export default async function Rules() {
-  const supabase = await serverClient();
+  const supabase = await requireAdmin();
   const { data: season } = await supabase.from('seasons').select('id').eq('is_current', true).maybeSingle();
   if (!season) return <p className="p-4">ยังไม่มีฤดูกาลปัจจุบัน</p>;
   const [{ data: rows }, { data: draws }] = await Promise.all([

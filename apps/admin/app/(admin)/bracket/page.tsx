@@ -13,7 +13,7 @@ export default async function Bracket({ searchParams }: PageProps<'/bracket'>) {
     <>
       <PageHead title="สายแข่งรอบแพ้คัดออก" />
       <div className="px-4 pb-3"><DivisionPicker value={div} /></div>
-      <BracketEditor size={d.bracketSize} matches={d.matches} teams={Object.fromEntries(d.teams.map((t) => [t.id, t]))} seasonId={d.season.id} divisionId={div} />
+      <BracketEditor key={div} size={d.bracketSize} matches={d.matches} teams={Object.fromEntries(d.teams.map((t) => [t.id, t]))} seasonId={d.season.id} divisionId={div} />
     </>
   );
 }

@@ -21,8 +21,8 @@ export default async function Log({ searchParams }: PageProps<'/log'>) {
     <>
       <PageHead title="ประวัติการแก้ไข" />
       <nav className="flex flex-wrap gap-1.5 px-4 pb-3" aria-label="กรองตามประเภทข้อมูล">
-        <Link href="/log" className="rounded-full border border-line bg-white px-3 py-1.5 text-[13px]">ทั้งหมด</Link>
-        {Object.entries(TABLES).map(([k, v]) => <Link key={k} href={`/log?table=${k}`} aria-current={sp.table === k ? 'true' : undefined} className={`rounded-full border px-3 py-1.5 text-[13px] ${sp.table === k ? 'border-navy bg-navy text-white' : 'border-line bg-white'}`}>{v}</Link>)}
+        <Link href="/log" className="flex min-h-11 items-center rounded-full border border-line bg-white px-3 text-[13px]">ทั้งหมด</Link>
+        {Object.entries(TABLES).map(([k, v]) => <Link key={k} href={`/log?table=${k}`} aria-current={sp.table === k ? 'true' : undefined} className={`flex min-h-11 items-center rounded-full border px-3 text-[13px] ${sp.table === k ? 'border-navy bg-navy text-white' : 'border-line bg-white'}`}>{v}</Link>)}
       </nav>
       {error && <p className="px-4 text-loss">{error.message}</p>}
       <ul className="space-y-2 px-3 pb-8">

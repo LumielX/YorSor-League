@@ -6,19 +6,24 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { thaiError } from '@/lib/errors';
 import { browserClient } from '@/lib/supabase/browser';
+import { ensureChanged } from '@/lib/write';
 
 const field = 'h-11 rounded-[10px] border border-[#cbd3e1] bg-white px-3 text-[16px] focus:border-navy';
 
 function TieDecision({ table, teams, onSaved }: { table: GroupTable; teams: Record<string, Team>; onSaved: (m: string) => void }) {
-  const initial = table.group.tiebreakOrder?.filter((id) => table.tiedTeamIds.includes(id)) ?? [];
-  const [order, setOrder] = useState<string[]>(initial.length === table.tiedTeamIds.length ? initial : table.tiedTeamIds);
+  // after a saved order the tie no longer shows as unresolved, so the saved order itself defines the block
+  const members = new Set(table.rows.map((r) => r.teamId));
+  const saved = table.group.tiebreakOrder?.filter((id) => members.has(id)) ?? [];
+  const [order, setOrder] = useState<string[]>(table.tiedTeamIds.length ? (saved.length === table.tiedTeamIds.length ? saved : table.tiedTeamIds) : saved);
   const [busy, setBusy] = useState(false);
   const move = (i: number, d: -1 | 1) => setOrder((o) => { const n = [...o]; [n[i], n[i + d]] = [n[i + d]!, n[i]!]; return n; });
   async function save(value: string[] | null) {
     setBusy(true);
-    const { error } = await browserClient().from('groups').update({ tiebreak_order: value }).eq('id', table.group.id);
+    try {
+      ensureChanged(await browserClient().from('groups').update({ tiebreak_order: value }).eq('id', table.group.id).select('id'));
+      onSaved(value ? `บันทึกลำดับสาย ${table.group.name} แล้ว` : 'ล้างการตัดสินแล้ว');
+    } catch (err) { onSaved(thaiError(err)); }
     setBusy(false);
-    onSaved(error ? thaiError(error) : value ? `บันทึกลำดับสาย ${table.group.name} แล้ว` : 'ล้างการตัดสินแล้ว');
   }
   return (
     <div className="mt-3 rounded-[10px] bg-post-tint p-3">
@@ -54,17 +59,17 @@ export function GroupsEditor({ tables, teams, seasonId, divisionId }: { tables: 
     e.preventDefault();
     const n = name.trim().toUpperCase();
     if (!n) { setMsg('กรุณาใส่ชื่อสาย เช่น A'); return; }
-    const { error } = await browserClient().from('groups').insert({ season_id: seasonId, division_id: divisionId, name: n, qualifiers: Number(qual) || 2, sort: tables.length });
-    if (error) setMsg(thaiError(error)); else { setName(''); done(`เพิ่มสาย ${n} แล้ว`); }
+    try {
+      ensureChanged(await browserClient().from('groups').insert({ season_id: seasonId, division_id: divisionId, name: n, qualifiers: Number(qual) || 2, sort: tables.length }).select('id'));
+      setName(''); done(`เพิ่มสาย ${n} แล้ว`);
+    } catch (err) { setMsg(thaiError(err)); }
   }
   async function update(id: string, patch: Record<string, unknown>) {
-    const { error } = await browserClient().from('groups').update(patch).eq('id', id);
-    done(error ? thaiError(error) : 'บันทึกแล้ว');
+    try { ensureChanged(await browserClient().from('groups').update(patch).eq('id', id).select('id')); done('บันทึกแล้ว'); } catch (err) { done(thaiError(err)); }
   }
   async function remove(id: string, n: string) {
     if (!confirm(`ลบสาย ${n}? ทีมในสายจะกลายเป็น "ยังไม่จัดสาย"`)) return;
-    const { error } = await browserClient().from('groups').delete().eq('id', id);
-    done(error ? thaiError(error) : `ลบสาย ${n} แล้ว`);
+    try { ensureChanged(await browserClient().from('groups').delete().eq('id', id).select('id')); done(`ลบสาย ${n} แล้ว`); } catch (err) { done(thaiError(err)); }
   }
 
   return (
@@ -98,7 +103,7 @@ export function GroupsEditor({ tables, teams, seasonId, divisionId }: { tables: 
               </li>
             ))}
           </ol>
-          {(t.needsDecision || (t.group.tiebreakOrder && t.tiedTeamIds.length > 0)) && <TieDecision table={t} teams={teams} onSaved={done} />}
+          {(t.needsDecision || (t.group.tiebreakOrder?.length ?? 0) > 0) && <TieDecision key={`${t.group.id}-${t.group.tiebreakOrder?.join() ?? ''}`} table={t} teams={teams} onSaved={done} />}
           <button type="button" onClick={() => remove(t.group.id, t.group.name)} className="mt-2 h-11 text-[14px] text-loss">ลบสาย</button>
         </section>
       ))}

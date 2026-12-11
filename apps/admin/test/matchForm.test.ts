@@ -26,7 +26,7 @@ describe('toInput', () => {
     expect(toInput(f)).toMatchObject({ kind: 'forfeit', status: 'finished', forfeitTeamId: 'B', homeScore: null });
   });
   it('blank or non-numeric scores become null; penalties only parsed when given', () => {
-    const f = { ...emptyForm(8), homeTeamId: 'A', awayTeamId: 'B', homeScore: '', awayScore: 'x', homePens: '4', awayPens: '' };
+    const f = { ...emptyForm(8), homeTeamId: 'A', awayTeamId: 'B', status: 'finished' as const, homeScore: '', awayScore: 'x', homePens: '4', awayPens: '' };
     expect(toInput(f)).toMatchObject({ homeScore: null, awayScore: null, homePenalties: 4, awayPenalties: null });
   });
 });

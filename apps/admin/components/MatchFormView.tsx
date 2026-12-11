@@ -7,8 +7,9 @@ import {
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { thaiError } from '@/lib/errors';
-import { contextFor, toInput, toRow, type MatchForm } from '@/lib/matchForm';
+import { changedFields, contextFor, toInput, toRow, type MatchForm } from '@/lib/matchForm';
 import { browserClient } from '@/lib/supabase/browser';
+import { ensureChanged } from '@/lib/write';
 
 interface Props {
   mode: 'new' | 'edit';
@@ -68,19 +69,27 @@ export function MatchFormView(p: Props) {
     setBusy(true); setMsg(null);
     const row = toRow(input, f, p.seasonId, p.divisionId);
     const db = browserClient().from('matches');
-    const { error } = p.mode === 'new' ? await db.insert(row) : await db.update(row).eq('id', p.matchId!);
-    setBusy(false);
-    if (error) setMsg(thaiError(error)); // the form keeps everything typed
-    else { router.push(`/matches?div=${p.divisionId}`); router.refresh(); }
+    try {
+      if (p.mode === 'new') ensureChanged(await db.insert(row).select('id'));
+      else {
+        // send only what this admin changed, so a live score entered meanwhile by someone else survives
+        const patch = changedFields(toRow(toInput(p.initial), p.initial, p.seasonId, p.divisionId), row);
+        if (Object.keys(patch).length) ensureChanged(await db.update(patch).eq('id', p.matchId!).select('id'));
+      }
+      router.push(`/matches?div=${p.divisionId}`); router.refresh();
+    } catch (err) {
+      setMsg(thaiError(err)); // the form keeps everything typed
+      setBusy(false);
+    }
   }
 
   async function remove() {
     if (!p.matchId || !confirm(`ลบนัดที่ ${f.number}? ลบแล้วกู้คืนไม่ได้`)) return;
     setBusy(true);
-    const { error } = await browserClient().from('matches').delete().eq('id', p.matchId);
-    setBusy(false);
-    if (error) setMsg(thaiError(error));
-    else { router.push(`/matches?div=${p.divisionId}`); router.refresh(); }
+    try {
+      ensureChanged(await browserClient().from('matches').delete().eq('id', p.matchId).select('id'));
+      router.push(`/matches?div=${p.divisionId}`); router.refresh();
+    } catch (err) { setMsg(thaiError(err)); setBusy(false); }
   }
 
   return (
@@ -91,7 +100,7 @@ export function MatchFormView(p: Props) {
           <div className="mt-1 flex rounded-[10px] bg-[#e3e8f1] p-[3px]">
             {(['group', 'knockout'] as const).map((s) => (
               <button key={s} type="button" onClick={() => setF((x) => ({ ...x, stage: s, round: s === 'group' ? null : x.round, slot: s === 'group' ? '' : x.slot }))}
-                className={`h-10 flex-1 rounded-lg font-medium ${f.stage === s ? 'bg-white text-navy shadow-sm' : 'text-ink-2'}`} aria-pressed={f.stage === s}>
+                className={`h-11 flex-1 rounded-lg font-medium ${f.stage === s ? 'bg-white text-navy shadow-sm' : 'text-ink-2'}`} aria-pressed={f.stage === s}>
                 {s === 'group' ? 'รอบแบ่งสาย' : 'รอบแพ้คัดออก'}
               </button>
             ))}

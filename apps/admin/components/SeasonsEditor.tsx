@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { thaiError } from '@/lib/errors';
 import { browserClient } from '@/lib/supabase/browser';
+import { ensureChanged } from '@/lib/write';
 
 export function SeasonsEditor({ rows }: { rows: { id: string; name: string; is_current: boolean }[] }) {
   const router = useRouter();
@@ -13,15 +14,19 @@ export function SeasonsEditor({ rows }: { rows: { id: string; name: string; is_c
   async function add(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
-    const { error } = await browserClient().from('seasons').insert({ name: name.trim() });
-    if (error) setMsg(thaiError(error)); else { setName(''); done('สร้างฤดูกาลแล้ว (คัดลอกกติกาแต้มจากฤดูกาลปัจจุบัน)'); }
+    try {
+      ensureChanged(await browserClient().from('seasons').insert({ name: name.trim() }).select('id'));
+      setName(''); done('สร้างฤดูกาลแล้ว (คัดลอกกติกาแต้มจากฤดูกาลปัจจุบัน)');
+    } catch (err) { setMsg(thaiError(err)); }
   }
   async function makeCurrent(id: string, n: string) {
     if (!confirm(`ตั้ง ${n} เป็นฤดูกาลปัจจุบัน? เว็บสาธารณะจะแสดงข้อมูลของฤดูกาลนี้ทันที`)) return;
-    const db = browserClient().from('seasons');
-    const off = await db.update({ is_current: false }).eq('is_current', true);
-    const on = off.error ? off : await browserClient().from('seasons').update({ is_current: true }).eq('id', id);
-    done(on.error ? thaiError(on.error) : `ฤดูกาลปัจจุบันคือ ${n}`);
+    try {
+      const off = await browserClient().from('seasons').update({ is_current: false }).eq('is_current', true).select('id');
+      if (off.error) throw off.error;
+      ensureChanged(await browserClient().from('seasons').update({ is_current: true }).eq('id', id).select('id'));
+      done(`ฤดูกาลปัจจุบันคือ ${n}`);
+    } catch (err) { done(thaiError(err)); }
   }
   return (
     <div className="space-y-3 px-3 pb-8">

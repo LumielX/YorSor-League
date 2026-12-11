@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { thaiError } from '@/lib/errors';
 import { browserClient } from '@/lib/supabase/browser';
+import { ensureChanged } from '@/lib/write';
 
 interface Rule { divisionId: string; label: string; win: number; draw: number | null; loss: number; hasDraws: boolean }
 const PRESETS = [
@@ -23,8 +24,10 @@ function Row({ rule, seasonId, onDone }: { rule: Rule; seasonId: string; onDone:
     const w = Number(win); const l = Number(loss); const d = noDraw ? null : Number(draw);
     if (![w, l, d ?? 0].every((x) => Number.isInteger(x) && x >= 0)) { onDone('แต้มต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป'); return; }
     if (d === null && rule.hasDraws && !confirm(`${rule.label} มีแมตช์ที่จบเสมอแล้ว ถ้าตั้ง "ไม่มีเสมอ" แมตช์เหล่านั้นจะนับเป็นเสมอ 0 แต้ม และคอลัมน์ "เสมอ" ยังแสดงอยู่ ยืนยันไหม?`)) return;
-    const { error } = await browserClient().from('points_rules').update({ win: w, draw: d, loss: l }).eq('season_id', seasonId).eq('division_id', rule.divisionId);
-    onDone(error ? thaiError(error) : `บันทึกกติกา ${rule.label} แล้ว ตารางคำนวณใหม่ทันที`);
+    try {
+      ensureChanged(await browserClient().from('points_rules').update({ win: w, draw: d, loss: l }).eq('season_id', seasonId).eq('division_id', rule.divisionId).select('division_id'));
+      onDone(`บันทึกกติกา ${rule.label} แล้ว ตารางคำนวณใหม่ทันที`);
+    } catch (err) { onDone(thaiError(err)); }
   }
   return (
     <section className="rounded-card bg-white p-3 shadow-[0_1px_3px_rgb(16_61_122/0.10)]">

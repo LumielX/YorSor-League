@@ -40,9 +40,15 @@ export function isoToBangkokLocal(iso: string | null): string {
 
 const int = (s: string): number | null => (/^\s*\d+\s*$/.test(s) ? Number(s) : null);
 
+/** Only the columns whose value differs, so an edit never resends values another admin changed meanwhile. */
+export function changedFields<T extends Record<string, unknown>>(before: T, after: T): Partial<T> {
+  return Object.fromEntries(Object.entries(after).filter(([k, v]) => JSON.stringify(before[k] ?? null) !== JSON.stringify(v ?? null))) as Partial<T>;
+}
+
 export function toInput(f: MatchForm): MatchInput {
   const kind = f.isBye ? 'bye' : f.isForfeit ? 'forfeit' : 'normal';
-  const result = kind !== 'normal';
+  // byes/forfeits and matches not played yet carry no score (hidden inputs must not be saved)
+  const result = kind !== 'normal' || f.status === 'scheduled' || f.status === 'postponed';
   return {
     number: Number(f.number),
     kickoffAt: bangkokLocalToIso(f.kickoffLocal),
@@ -50,7 +56,7 @@ export function toInput(f: MatchForm): MatchInput {
     awayTeamId: kind === 'bye' ? null : f.awayTeamId,
     homeScore: result ? null : int(f.homeScore),
     awayScore: result ? null : int(f.awayScore),
-    status: result ? 'finished' : f.status,
+    status: kind !== 'normal' ? 'finished' : f.status,
     kind,
     forfeitTeamId: kind === 'forfeit' ? (f.forfeitSide === 'home' ? f.homeTeamId : f.awayTeamId) : null,
     stage: f.stage,

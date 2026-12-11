@@ -3,14 +3,17 @@
 import { useState } from 'react';
 import { thaiError } from '@/lib/errors';
 import { browserClient } from '@/lib/supabase/browser';
+import { ensureChanged } from '@/lib/write';
 
 export function SettingsEditor({ showPlayed }: { showPlayed: boolean }) {
   const [on, setOn] = useState(showPlayed);
   const [msg, setMsg] = useState<string | null>(null);
   async function toggle(v: boolean) {
     setOn(v);
-    const { error } = await browserClient().from('settings').update({ show_played: v }).eq('id', 1);
-    if (error) { setOn(!v); setMsg(thaiError(error)); } else setMsg('บันทึกแล้ว');
+    try {
+      ensureChanged(await browserClient().from('settings').update({ show_played: v }).eq('id', 1).select('id'));
+      setMsg('บันทึกแล้ว');
+    } catch (err) { setOn(!v); setMsg(thaiError(err)); }
   }
   return (
     <div className="px-3">

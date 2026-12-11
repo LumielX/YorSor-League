@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { LoginForm } from '@/components/LoginForm';
 import { AUTH_MODE } from '@/lib/env';
+import { safeNext } from '@/lib/safeNext';
 import { currentAdmin } from '@/lib/supabase/server';
 
 export const metadata = { title: 'เข้าสู่ระบบ' };
@@ -9,7 +10,7 @@ export default async function Login({ searchParams }: PageProps<'/login'>) {
   const sp = await searchParams;
   const { user, role } = await currentAdmin();
   if (user) redirect(role ? '/' : '/no-access');
-  const next = typeof sp.next === 'string' && sp.next.startsWith('/') && !sp.next.startsWith('//') ? sp.next : '/';
+  const next = safeNext(typeof sp.next === 'string' ? sp.next : null);
   const error = sp.error === 'denied' ? 'บัญชีนี้ไม่มีสิทธิ์เข้าถึง (ต้องเป็นอีเมลโรงเรียนที่อยู่ในรายชื่อแอดมิน)'
     : sp.error === 'failed' ? 'เข้าสู่ระบบไม่สำเร็จ ลองใหม่อีกครั้ง' : null;
   return (

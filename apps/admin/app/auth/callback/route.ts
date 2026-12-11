@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
+import { safeNext } from '@/lib/safeNext';
 import { serverClient } from '@/lib/supabase/server';
-
-const safeNext = (n: string | null) => (n && n.startsWith('/') && !n.startsWith('//') ? n : '/');
 
 /** Google OAuth lands here; a rejected sign-up (before-user-created hook) arrives with ?error. */
 export async function GET(request: Request) {

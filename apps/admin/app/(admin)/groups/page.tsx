@@ -17,7 +17,7 @@ export default async function Groups({ searchParams }: PageProps<'/groups'>) {
       <PageHead title="สาย" />
       <div className="px-4 pb-3"><DivisionPicker value={div} /></div>
       {ungrouped > 0 && <p className="mx-3 mb-3 rounded-[10px] bg-white px-4 py-2.5 text-[14px] text-ink-2">มี {ungrouped} ทีมที่ยังไม่จัดสาย — จัดได้ที่หน้า &ldquo;ทีม&rdquo;</p>}
-      <GroupsEditor tables={tables} teams={Object.fromEntries(d.teams.map((t) => [t.id, t]))} seasonId={d.season.id} divisionId={div} />
+      <GroupsEditor key={div} tables={tables} teams={Object.fromEntries(d.teams.map((t) => [t.id, t]))} seasonId={d.season.id} divisionId={div} />
     </>
   );
 }
