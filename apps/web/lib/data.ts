@@ -41,6 +41,8 @@ export interface DivisionView {
   divisionLabel: string;
   season: string | null;
   version: number;
+  /** when this version was first computed (≈ time of the last change) */
+  updatedAt: string;
   rule: PointsRule;
   showPlayed: boolean;
   showDraw: boolean;
@@ -64,7 +66,7 @@ export async function getDivisionView(id: DivisionId, version: number): Promise<
   cacheLife({ stale: 30, revalidate: 3600, expire: 86400 });
   const { season } = await getVersions();
   const empty: DivisionView = {
-    divisionId: id, ...labelsOf(id), season: season?.name ?? null, version, rule: { win: 3, draw: 1, loss: 0 },
+    divisionId: id, ...labelsOf(id), season: season?.name ?? null, version, updatedAt: new Date().toISOString(), rule: { win: 3, draw: 1, loss: 0 },
     showPlayed: true, showDraw: true, teams: {}, teamGroup: {}, tables: [], ungrouped: [],
     fixtures: groupFixtures([]), bracket: null,
   };
