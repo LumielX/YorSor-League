@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
-<title>อันดับ — YorSor-League (mockup)</title>
+<title>อันดับแยกสาย — YorSor-League (mockup)</title>
 <link rel="stylesheet" href="base.css">
 <style>
 .banner{background:var(--navy-deep);color:#fff;display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:4px solid var(--gold)}
@@ -8,56 +8,75 @@
 .banner b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .banner small{color:#C3D1EA;font-size:13px}
 .hdr{padding-top:0}
-.ttl{display:flex;align-items:baseline;justify-content:space-between;padding:16px 16px 10px}
+.ttl{display:flex;align-items:baseline;justify-content:space-between;padding:16px 16px 4px}
 .ttl h1{font-size:18px;font-weight:600;color:var(--navy-ink)}
 .ttl span{font-size:12px;color:var(--ink-3)}
+.grp{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
+.grp h2{padding:0;font-size:16px}
+.grp .st{font-size:12px;color:var(--ink-3)}
+.grp .st.done{color:var(--win);font-weight:500}
 .wrap{margin:0 12px;background:#fff;border-radius:var(--r);box-shadow:0 1px 3px rgba(16,61,122,.10);overflow-x:auto}
-table{border-collapse:separate;border-spacing:0;min-width:640px;font-variant-numeric:tabular-nums}
-th,td{height:46px;padding:0 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line-soft)}
-th{height:36px;font-size:12px;font-weight:500;color:var(--ink-3);border-bottom:1px solid var(--line);background:#fff}
-.st{position:sticky;background:inherit;z-index:1}
-td.st,th.st{background:#fff}
+table{border-collapse:separate;border-spacing:0;min-width:600px;font-variant-numeric:tabular-nums}
+th,td{height:44px;padding:0 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line-soft)}
+th{height:34px;font-size:12px;font-weight:500;color:var(--ink-3);border-bottom:1px solid var(--line);background:#fff}
+tbody tr:last-child td{border-bottom:0}
+td.st,th.st{position:sticky;background:#fff;z-index:1}
 .c-r{left:0;width:34px;text-align:left;padding-left:12px;font-weight:600}
 .c-t{left:34px;text-align:left;width:172px;max-width:172px;box-shadow:6px 0 6px -6px rgba(14,34,68,.18)}
 .tm{display:flex;align-items:center;gap:8px;font-weight:500}
 .tm span{overflow:hidden;text-overflow:ellipsis;max-width:128px}
 .pt{font-weight:700;color:var(--navy-ink)}
-tr.t3 td.c-r{box-shadow:inset 4px 0 0 var(--navy-soft)}
-tr:nth-child(even) td{background:#FAFBFD}
+tr.q td.c-r{box-shadow:inset 4px 0 0 var(--navy)}
 .form{display:flex;gap:3px;justify-content:flex-end}
 .form i{width:18px;height:18px;border-radius:4px;font-style:normal;font-size:11px;font-weight:600;display:grid;place-items:center;color:#fff}
-.form .W{background:var(--win)}.form .D{background:#7A8496}.form .L{background:var(--loss)}
+.form .W{background:var(--win)}.form .D{background:#6A7383}.form .L{background:var(--loss)}
 tr.out td{color:#6A7383}
 tr.out .tm i.lg{filter:grayscale(1);opacity:.5}
 tr.out td.pt{color:var(--loss);font-weight:600;font-size:13px}
-tr.grp td{height:30px;text-align:left;font-size:12px;font-weight:600;color:var(--ink-2);background:var(--bg)!important;padding-left:12px}
-.hint{display:flex;align-items:center;gap:6px;justify-content:flex-end;font-size:12px;color:var(--ink-3);padding:8px 16px 0}
-.legend{display:flex;gap:14px;padding:12px 16px 24px;font-size:12px;color:var(--ink-2)}
-.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--navy-soft);margin-right:5px;vertical-align:-1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:14px 16px 28px;font-size:12px;color:var(--ink-2)}
+.legend b{display:inline-block;width:4px;height:12px;background:var(--navy);margin-right:6px;vertical-align:-2px}
 </style></head><body>
 <span class="sample">ข้อมูลตัวอย่าง</span>
 <div class="banner"><img src="../../assets/school-logo.png" alt=""><div><b>YorSor-League</b><small>ตารางคะแนน · ฤดูกาล 2569</small></div></div>
 <div class="hdr"><div class="tabs"><span class="on">ฟุตซอล</span><span>บาสเกตบอล</span></div></div>
 <div class="pills"><span class="on">ม.ต้น</span><span>ม.ปลาย</span></div>
-<div class="ttl"><h1>ฟุตซอล ม.ต้น</h1><span>อัปเดต 15:42 น.</span></div>
-<div class="wrap">
-<table>
+<div class="ttl"><h1>ฟุตซอล ม.ต้น · รอบแบ่งสาย</h1><span>อัปเดต 15:42 น.</span></div>
+
+<div class="grp"><h2>สาย A</h2><span class="st done">แข่งครบแล้ว</span></div>
+<div class="wrap"><table>
 <thead><tr><th class="st c-r">#</th><th class="st c-t" style="text-align:left">ทีม</th><th>แข่ง</th><th>ผลต่าง</th><th>แต้ม</th><th>ชนะ</th><th>เสมอ</th><th>แพ้</th><th>ได้</th><th>เสีย</th><th>ฟอร์ม</th></tr></thead>
 <tbody>
-<tr class="t3"><td class="st c-r">1</td><td class="st c-t"><div class="tm"><i class="lg" style="background:#1E5FB8"></i><span>ม.3/1 ฉลามน้ำเงิน</span></div></td><td>5</td><td>+9</td><td class="pt">9</td><td>4</td><td>1</td><td>0</td><td>14</td><td>5</td><td><div class="form"><i class="W">ช</i><i class="W">ช</i><i class="D">ส</i><i class="W">ช</i><i class="W">ช</i></div></td></tr>
-<tr class="t3"><td class="st c-r">2</td><td class="st c-t"><div class="tm"><i class="lg" style="background:#D9822B"></i><span>ม.2/4 พยัคฆ์ส้ม</span></div></td><td>5</td><td>+6</td><td class="pt">8</td><td>4</td><td>0</td><td>1</td><td>11</td><td>5</td><td><div class="form"><i class="W">ช</i><i class="L">พ</i><i class="W">ช</i><i class="W">ช</i><i class="W">ช</i></div></td></tr>
-<tr class="t3"><td class="st c-r">3</td><td class="st c-t"><div class="tm"><i class="lg" style="background:#2E8B57"></i><span>ม.1/2 ใบไม้เขียวขจีแห่งลุ่มน้ำอู่ตะเภา</span></div></td><td>4</td><td>+4</td><td class="pt">7</td><td>3</td><td>1</td><td>0</td><td>9</td><td>5</td><td><div class="form"><i class="W">ช</i><i class="D">ส</i><i class="W">ช</i><i class="W">ช</i></div></td></tr>
-<tr><td class="st c-r">4</td><td class="st c-t"><div class="tm"><i class="lg" style="background:#7B3FA0"></i><span>ม.3/6 ม่วงมหากาฬ</span></div></td><td>5</td><td>+1</td><td class="pt">6</td><td>3</td><td>0</td><td>2</td><td>8</td><td>7</td><td><div class="form"><i class="L">พ</i><i class="W">ช</i><i class="W">ช</i><i class="L">พ</i><i class="W">ช</i></div></td></tr>
-<tr><td class="st c-r">5</td><td class="st c-t"><div class="tm"><i class="lg" style="background:#B8323A"></i><span>ม.2/1 หงส์แดง</span></div></td><td>4</td><td>0</td><td class="pt">4</td><td>2</td><td>0</td><td>2</td><td>6</td><td>6</td><td><div class="form"><i class="W">ช</i><i class="L">พ</i><i class="W">ช</i><i class="L">พ</i></div></td></tr>
-<tr><td class="st c-r">5</td><td class="st c-t"><div class="tm"><i class="lg" style="background:#3A3F47"></i><span>ม.1/5 อินทรีดำ</span></div></td><td>5</td><td>0</td><td class="pt">4</td><td>2</td><td>0</td><td>3</td><td>7</td><td>7</td><td><div class="form"><i class="L">พ</i><i class="L">พ</i><i class="W">ช</i><i class="W">ช</i><i class="L">พ</i></div></td></tr>
-<tr><td class="st c-r">7</td><td class="st c-t"><div class="tm"><i class="lg" style="background:#0E9AA7"></i><span>ม.3/3 ฟ้าคะนอง</span></div></td><td>4</td><td>−3</td><td class="pt">3</td><td>1</td><td>1</td><td>2</td><td>4</td><td>7</td><td><div class="form"><i class="D">ส</i><i class="L">พ</i><i class="W">ช</i><i class="L">พ</i></div></td></tr>
-<tr><td class="st c-r">8</td><td class="st c-t"><div class="tm"><i class="lg" style="background:#C79A00"></i><span>ม.2/7 สิงห์ทอง</span></div></td><td>5</td><td>−4</td><td class="pt">2</td><td>1</td><td>0</td><td>4</td><td>5</td><td>9</td><td><div class="form"><i class="L">พ</i><i class="L">พ</i><i class="L">พ</i><i class="W">ช</i><i class="L">พ</i></div></td></tr>
-<tr class="grp"><td colspan="11">ตกรอบ</td></tr>
-<tr class="out"><td class="st c-r"></td><td class="st c-t"><div class="tm"><i class="lg" style="background:#6B4E2E"></i><span>ม.1/8 ม้าเหล็ก</span></div></td><td>5</td><td>−7</td><td class="pt">ตกรอบ</td><td>0</td><td>1</td><td>4</td><td>3</td><td>10</td><td></td></tr>
-<tr class="out"><td class="st c-r"></td><td class="st c-t"><div class="tm"><i class="lg" style="background:#A23B1E"></i><span>ม.2/2 กระทิงเพลิง</span></div></td><td>5</td><td>−9</td><td class="pt">ตกรอบ</td><td>0</td><td>0</td><td>5</td><td>2</td><td>11</td><td></td></tr>
-</tbody></table>
-</div>
-<div class="hint">เลื่อนตารางไปทางขวาเพื่อดูสถิติทั้งหมด
-<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-<div class="legend"><span><b></b>อันดับ 1–3</span><span>เลขอันดับซ้ำ = อันดับร่วม</span></div>
+<tr class="q"><td class="st c-r">1</td><td class="st c-t"><div class="tm"><i class="lg" style="background:#D9822B"></i><span>ม.2/4 พยัคฆ์ส้ม</span></div></td><td>2</td><td>+4</td><td class="pt">6</td><td>2</td><td>0</td><td>0</td><td>5</td><td>1</td><td><div class="form"><i class="W">ช</i><i class="W">ช</i></div></td></tr>
+<tr class="q"><td class="st c-r">2</td><td class="st c-t"><div class="tm"><i class="lg" style="background:#0E9AA7"></i><span>ม.3/3 ฟ้าคะนอง</span></div></td><td>2</td><td>0</td><td class="pt">3</td><td>1</td><td>0</td><td>1</td><td>3</td><td>3</td><td><div class="form"><i class="L">พ</i><i class="W">ช</i></div></td></tr>
+<tr class="out"><td class="st c-r"></td><td class="st c-t"><div class="tm"><i class="lg" style="background:#1E5FB8"></i><span>ม.1/1 ฉลามน้ำเงินแห่งลุ่มน้ำอู่ตะเภา</span></div></td><td>2</td><td>−4</td><td class="pt">ตกรอบ</td><td>0</td><td>0</td><td>2</td><td>1</td><td>5</td><td><div class="form"><i class="L">พ</i><i class="L">พ</i></div></td></tr>
+</tbody></table></div>
+
+<div class="grp"><h2>สาย B</h2><span class="st done">แข่งครบแล้ว</span></div>
+<div class="wrap"><table>
+<thead><tr><th class="st c-r">#</th><th class="st c-t" style="text-align:left">ทีม</th><th>แข่ง</th><th>ผลต่าง</th><th>แต้ม</th><th>ชนะ</th><th>เสมอ</th><th>แพ้</th><th>ได้</th><th>เสีย</th><th>ฟอร์ม</th></tr></thead>
+<tbody>
+<tr class="q"><td class="st c-r">1</td><td class="st c-t"><div class="tm"><i class="lg" style="background:#2E8B57"></i><span>ม.1/2 ใบไม้เขียว</span></div></td><td>2</td><td>+3</td><td class="pt">4</td><td>1</td><td>1</td><td>0</td><td>4</td><td>1</td><td><div class="form"><i class="D">ส</i><i class="W">ช</i></div></td></tr>
+<tr class="q"><td class="st c-r">2</td><td class="st c-t"><div class="tm"><i class="lg" style="background:#7B3FA0"></i><span>ม.3/6 ม่วงมหากาฬ</span></div></td><td>2</td><td>+1</td><td class="pt">4</td><td>1</td><td>1</td><td>0</td><td>3</td><td>2</td><td><div class="form"><i class="D">ส</i><i class="W">ช</i></div></td></tr>
+<tr class="out"><td class="st c-r"></td><td class="st c-t"><div class="tm"><i class="lg" style="background:#B8323A"></i><span>ม.2/1 หงส์แดง</span></div></td><td>2</td><td>−4</td><td class="pt">ตกรอบ</td><td>0</td><td>0</td><td>2</td><td>1</td><td>5</td><td><div class="form"><i class="L">พ</i><i class="L">พ</i></div></td></tr>
+</tbody></table></div>
+
+<div class="grp"><h2>สาย C</h2><span class="st">แข่งแล้ว 2 จาก 3 นัด</span></div>
+<div class="wrap"><table>
+<thead><tr><th class="st c-r">#</th><th class="st c-t" style="text-align:left">ทีม</th><th>แข่ง</th><th>ผลต่าง</th><th>แต้ม</th><th>ชนะ</th><th>เสมอ</th><th>แพ้</th><th>ได้</th><th>เสีย</th><th>ฟอร์ม</th></tr></thead>
+<tbody>
+<tr class="q"><td class="st c-r">1</td><td class="st c-t"><div class="tm"><i class="lg" style="background:#C79A00"></i><span>ม.2/7 สิงห์ทอง</span></div></td><td>2</td><td>+2</td><td class="pt">4</td><td>1</td><td>1</td><td>0</td><td>3</td><td>1</td><td><div class="form"><i class="W">ช</i><i class="D">ส</i></div></td></tr>
+<tr class="q"><td class="st c-r">2</td><td class="st c-t"><div class="tm"><i class="lg" style="background:#3A3F47"></i><span>ม.1/5 อินทรีดำ</span></div></td><td>1</td><td>0</td><td class="pt">1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td><div class="form"><i class="D">ส</i></div></td></tr>
+<tr><td class="st c-r">3</td><td class="st c-t"><div class="tm"><i class="lg" style="background:#6B4E2E"></i><span>ม.1/8 ม้าเหล็ก</span></div></td><td>1</td><td>−2</td><td class="pt">0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>2</td><td><div class="form"><i class="L">พ</i></div></td></tr>
+</tbody></table></div>
+
+<div class="grp"><h2>สาย D</h2><span class="st">ยังไม่เริ่มแข่ง</span></div>
+<div class="wrap"><table>
+<thead><tr><th class="st c-r">#</th><th class="st c-t" style="text-align:left">ทีม</th><th>แข่ง</th><th>ผลต่าง</th><th>แต้ม</th><th>ชนะ</th><th>เสมอ</th><th>แพ้</th><th>ได้</th><th>เสีย</th><th>ฟอร์ม</th></tr></thead>
+<tbody>
+<tr><td class="st c-r">1</td><td class="st c-t"><div class="tm"><i class="lg" style="background:#A23B1E"></i><span>ม.2/2 กระทิงเพลิง</span></div></td><td>0</td><td>0</td><td class="pt">0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td></tr>
+<tr><td class="st c-r">1</td><td class="st c-t"><div class="tm"><i class="lg" style="background:#0F7C8C"></i><span>ม.3/2 ทะเลคราม</span></div></td><td>0</td><td>0</td><td class="pt">0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td></tr>
+<tr><td class="st c-r">1</td><td class="st c-t"><div class="tm"><i class="lg" style="background:#4B5BA6"></i><span>ม.1/3 นาคราช</span></div></td><td>0</td><td>0</td><td class="pt">0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td></tr>
+</tbody></table></div>
+
+<div class="legend"><span><b></b>เข้ารอบแพ้คัดออก (2 ทีมแรกของสาย)</span><span>เลขอันดับซ้ำ = อันดับร่วม</span><span>เลื่อนตารางไปทางขวาเพื่อดูสถิติทั้งหมด</span></div>
 </body></html>
