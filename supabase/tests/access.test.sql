@@ -48,7 +48,7 @@ select lives_ok($$update public.matches set status = 'in_progress', home_score =
 select results_eq($$with u as (update public.points_rules set win = 3 where division_id = 'futsal-lower' returning 1) select count(*)::int from u$$, array[1], 'admin can change points rules');
 select throws_ok($$insert into public.admins (email, role) values ('new@yorsor.ac.th', 'admin')$$, '42501', null, 'admin cannot manage admins');
 select is_empty('select * from public.audit_log', 'admin cannot read audit log');
-select throws_ok($$insert into public.seasons (name) values ('2570')$$, '42501', null, 'admin cannot create seasons');
+select throws_ok($$insert into public.seasons (name) values ('2597')$$, '42501', null, 'admin cannot create seasons');
 select throws_ok($$insert into public.divisions (id, sport, key, label, sort) values ('x', 'futsal', 'lower', 'x', 9)$$, '42501', null, 'nobody writes divisions');
 select is(public.is_super_admin(), false, 'admin is not super admin');
 
@@ -58,7 +58,7 @@ select is(public.is_super_admin(), true, 'super admin recognised');
 select is(public.my_role(), 'super_admin', 'my_role for super admin');
 select lives_ok($$insert into public.admins (email, role) values ('new@yorsor.ac.th', 'admin')$$, 'super admin manages admins');
 select isnt_empty('select * from public.audit_log', 'super admin reads audit log');
-select lives_ok($$insert into public.seasons (name) values ('2570')$$, 'super admin creates seasons');
+select lives_ok($$insert into public.seasons (name) values ('2597')$$, 'super admin creates seasons');
 select throws_ok($$insert into public.audit_log (table_name, op) values ('x', 'x')$$, '42501', null, 'nobody writes audit log directly');
 
 select pg_temp.as_service();

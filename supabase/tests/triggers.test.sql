@@ -62,7 +62,7 @@ select ok((select v.version from public.division_versions v where v.division_id 
 select results_eq($$select actor_email, old_data ->> 'home_score', new_data ->> 'home_score' from public.audit_log
   where row_id = '00000000-0000-0000-0000-0000000000c1' and op = 'UPDATE' order by id desc limit 1$$,
   $$values ('coach@yorsor.ac.th'::text, '1'::text, '5'::text)$$, 'audit has actor and old/new');
-select results_eq($$select count(*)::int from public.audit_log where table_name = 'teams' and op = 'DELETE'$$, array[1], 'team delete is audited');
+select results_eq($$select count(*)::int from public.audit_log where table_name = 'teams' and op = 'DELETE' and row_id = '00000000-0000-0000-0000-0000000000a3'$$, array[1], 'team delete is audited');
 
 drop table t_v;
 create temp table t_v as select division_id, version from public.division_versions;
@@ -80,8 +80,8 @@ select results_eq($$select count(*)::int from public.division_versions v join t_
 select ok(exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'division_versions'),
   'division_versions is published to realtime');
 
-insert into public.seasons (name) values ('2570');
-select results_eq($$select count(*)::int from public.division_versions v join public.seasons s on s.id = v.season_id where s.name = '2570'$$,
+insert into public.seasons (name) values ('2595');
+select results_eq($$select count(*)::int from public.division_versions v join public.seasons s on s.id = v.season_id where s.name = '2595'$$,
   array[5], 'new season gets a version row per division');
 
 select * from finish();

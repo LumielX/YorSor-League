@@ -50,10 +50,12 @@ select is(public.is_admin(), true, 'confirmed whitelisted email is admin');
 
 -- 6. new season copies the current season's points rules
 select pg_temp.as_service();
+update public.points_rules set win = 3, draw = 1, loss = 0
+where division_id <> 'basketball-lower' and season_id = (select id from public.seasons where is_current);
 update public.points_rules set win = 4 where division_id = 'futsal-lower' and season_id = (select id from public.seasons where is_current);
-insert into public.seasons (name) values ('2570');
+insert into public.seasons (name) values ('2599');
 select results_eq($$select pr.division_id, pr.win, pr.draw, pr.loss from public.points_rules pr join public.seasons s on s.id = pr.season_id
-  where s.name = '2570' order by pr.division_id$$,
+  where s.name = '2599' order by pr.division_id$$,
   $$values ('basketball-lower', 3, null::int, 0), ('basketball-upper', 3, 1, 0), ('basketball-women', 3, 1, 0),
            ('futsal-lower', 4, 1, 0), ('futsal-upper', 3, 1, 0)$$,
   'new season copies current points rules');

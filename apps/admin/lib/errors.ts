@@ -8,6 +8,8 @@ const TRIGGER_MESSAGES: Record<string, string> = {
   cannot_change_self: 'ลบหรือลดสิทธิ์ตัวเองไม่ได้',
   last_super_admin: 'ต้องมี super admin อย่างน้อย 1 คน',
   is_sample_locked: 'แก้ป้าย "ข้อมูลตัวอย่าง" จากหน้าเว็บไม่ได้',
+  forbidden: 'เฉพาะ super admin เท่านั้น',
+  invalid_scope: 'ไม่รู้จักประเภทการล้างข้อมูล',
 };
 
 /** An error whose message is already Thai and meant for the admin as-is. */
