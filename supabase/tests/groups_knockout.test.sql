@@ -40,6 +40,18 @@ select throws_ok($$delete from public.groups where id = (select g1 from t_ids)$$
 select throws_ok($$update public.matches set home_penalties = 4, away_penalties = 3 where id = '00000000-0000-0000-0000-0000000000c1'$$,
   '23514', null, 'penalties only on drawn knockout');
 
+-- legacy: a group match from before groups existed (teams without a group) must not lock its teams
+insert into public.teams (id, season_id, division_id, name, color, logo_path)
+values ('00000000-0000-0000-0000-0000000000a5', (select season from t_ids), 'futsal-lower', 'เก่า E', '#103D7A', 'x.webp'),
+       ('00000000-0000-0000-0000-0000000000a6', (select season from t_ids), 'futsal-lower', 'เก่า F', '#103D7A', 'x.webp');
+alter table public.matches disable trigger check_match_teams;
+insert into public.matches (season_id, division_id, number, home_team_id, away_team_id, status, kickoff_at)
+values ((select season from t_ids), 'futsal-lower', 9030, '00000000-0000-0000-0000-0000000000a5', '00000000-0000-0000-0000-0000000000a6', 'scheduled', now());
+alter table public.matches enable trigger check_match_teams;
+select lives_ok($$update public.teams set group_id = (select id from public.groups where name = 'T2' and division_id = 'futsal-lower')
+  where id in ('00000000-0000-0000-0000-0000000000a5', '00000000-0000-0000-0000-0000000000a6')$$,
+  'teams of a legacy match can be given their first group');
+
 -- knockout -----------------------------------------------------------------------------
 select throws_ok($$insert into public.matches (season_id, division_id, number, stage, round, slot, status)
   values ((select season from t_ids), 'futsal-lower', 9010, 'knockout', 'qf', 1, 'scheduled')$$,

@@ -22,7 +22,7 @@ function applyManualOrder(rows: StandingRow[], order: string[] | null): Standing
     let j = i;
     while (j < rows.length && rows[j]!.rank === rows[i]!.rank) j++;
     const block = rows.slice(i, j);
-    if (block.length > 1 && block.every((r) => pos.has(r.teamId))) {
+    if (block.length > 1 && block[0]!.rank !== null && block.every((r) => pos.has(r.teamId))) {
       block.sort((a, b) => pos.get(a.teamId)! - pos.get(b.teamId)!);
       block.forEach((r, k) => out.push({ ...r, rank: rows[i]!.rank! + k }));
     } else {
@@ -43,14 +43,17 @@ function rankGroup(group: Group, teams: Team[], matches: Match[], rule: PointsRu
   const total = own.length;
   const played = own.filter((m) => m.status === 'finished').length;
 
-  const ranked = applyManualOrder(computeStandings(members, own, rule, { tiebreakers: opts.tiebreakers }), group.tiebreakOrder);
+  // teams the admin forced out give up their place before the qualification line is drawn
+  const forced = new Set(members.filter((t) => t.eliminatedOverride === true).map((t) => t.id));
+  const ranked = applyManualOrder(computeStandings(members, own, rule, { tiebreakers: opts.tiebreakers, eliminated: forced }), group.tiebreakOrder);
+  const active = ranked.filter((r) => !r.eliminated);
   const q = group.qualifiers;
-  const last = ranked[q - 1];
-  const next = ranked[q];
+  const last = active[q - 1];
+  const next = active[q];
   const tiedTeamIds = last && next && last.rank !== null && last.rank === next.rank
-    ? ranked.filter((r) => r.rank === last.rank).map((r) => r.teamId)
+    ? active.filter((r) => r.rank === last.rank).map((r) => r.teamId)
     : [];
-  const rows = ranked.map((r, i) => ({ ...r, qualifies: i < q && !tiedTeamIds.includes(r.teamId) }));
+  const rows = ranked.map((r) => ({ ...r, qualifies: !r.eliminated && active.indexOf(r) < q && !tiedTeamIds.includes(r.teamId) }));
   return { rows, played, total, complete: total > 0 && played === total, tiedTeamIds };
 }
 

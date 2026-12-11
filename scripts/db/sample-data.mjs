@@ -107,12 +107,14 @@ export function buildSample(today, nowIso) {
         } else if (g.name === 'E' && k === 2) {
           addMatch(d, { kickoff_at: when, home_team_id: h, away_team_id: a, status: 'finished', kind: 'forfeit', forfeit_team_id: a });
         } else {
-          addMatch(d, { kickoff_at: when, home_team_id: h, away_team_id: a, status: 'finished', ...finishedScores(d) });
+          // the earlier member always wins, so member order == table order and the bracket seeding below is true
+          const hs = 2 + pick(3);
+          addMatch(d, { kickoff_at: when, home_team_id: h, away_team_id: a, status: 'finished', home_score: hs, away_score: pick(hs) });
         }
       });
     });
     brackets.push({ division_id: d, size: 16 });
-    const seed = (g, pos) => members(gs[LETTERS.indexOf(g)])[pos]; // illustrative seeding (members in table order is not guaranteed)
+    const seed = (g, pos) => members(gs[LETTERS.indexOf(g)])[pos]; // pos 0 = 1st, 1 = 2nd of that group
     const r16 = [['A', 'B'], ['B', 'A'], ['C', 'D'], ['D', 'C'], ['E', 'F'], ['F', 'E'], ['G', 'H'], ['H', 'G']];
     const r16Teams = [];
     r16.forEach(([g1, g2], k) => {

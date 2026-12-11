@@ -84,7 +84,8 @@ export interface BracketMatchView { slot: number; round: KnockoutRound; match: M
 function side(match: Match | null, which: 'home' | 'away', feed: Feed | null, outcome: SideOutcome): SideView {
   const teamId = match ? (which === 'home' ? match.homeTeamId : match.awayTeamId) : null;
   const label = match ? (which === 'home' ? match.homeLabel : match.awayLabel) : null;
-  const placeholder = teamId !== null ? null
+  // the empty side of a bye has no opponent to announce
+  const placeholder = teamId !== null || match?.kind === 'bye' ? null
     : feed ? `${feed.kind === 'winner' ? 'ผู้ชนะ' : 'ผู้แพ้'}คู่ที่ ${feed.slot}`
       : label;
   return {

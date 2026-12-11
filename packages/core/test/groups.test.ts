@@ -73,6 +73,16 @@ describe('group tables', () => {
     expect([...eliminatedTeams([g('G1')], teams, ms, R)]).toEqual(['A']);
   });
 
+  it('forced elimination frees the qualifying spot', () => {
+    const ms = [finished(1, 'A', 2, 'B', 0), finished(2, 'A', 1, 'C', 0), finished(3, 'B', 1, 'C', 0)];
+    const teams = [makeTeam('A', { groupId: 'G1', eliminatedOverride: true }), makeTeam('B', { groupId: 'G1' }), makeTeam('C', { groupId: 'G1' })];
+    const [t] = computeGroupTables([g('G1')], teams, ms, R);
+    expect(t!.rows.map((r) => [r.teamId, r.rank, r.qualifies, r.eliminated])).toEqual([
+      ['B', 1, true, false], ['C', 2, true, false], ['A', null, false, true],
+    ]);
+    expect([...eliminatedTeams([g('G1')], teams, ms, R)]).toEqual(['A']);
+  });
+
   it('teams without a group are excluded', () => {
     const teams = [...abc, makeTeam('X', { groupId: null })];
     const [t] = computeGroupTables([g('G1')], teams, [], R);

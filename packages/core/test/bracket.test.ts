@@ -64,6 +64,18 @@ describe('buildBracket', () => {
   });
 });
 
+describe('bye in the bracket', () => {
+  it('empty side of a bye shows no opponent placeholder', () => {
+    const b = buildBracket(8, [
+      ko(1, 'qf', { homeTeamId: 'A', kind: 'bye', status: 'finished', homeLabel: 'ที่ 1 สาย A', awayLabel: 'ที่ 2 สาย B' }),
+      ko(5, 'sf', { homeTeamId: 'A', kind: 'bye', status: 'finished' }),
+    ]);
+    expect(b.rounds[0]!.matches[0]!.home).toMatchObject({ teamId: 'A', outcome: 'win' });
+    expect(b.rounds[0]!.matches[0]!.away).toMatchObject({ teamId: null, placeholder: null });
+    expect(b.rounds[1]!.matches[0]!.away.placeholder).toBeNull();
+  });
+});
+
 describe('knockout elimination', () => {
   const teams = ['A', 'B', 'C', 'D'].map((id) => makeTeam(id, { groupId: null }));
   it('knockout losers eliminated, semifinal losers only after third-place match', () => {
