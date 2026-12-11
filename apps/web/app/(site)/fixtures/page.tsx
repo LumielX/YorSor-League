@@ -19,7 +19,7 @@ async function Content({ searchParams }: { searchParams: PageProps<'/fixtures'>[
     <>
       <SiteHeader active="fixtures" subtitle={`ตารางแข่ง${season ? ` · ฤดูกาล ${season.name}` : ''}`} />
       <SportSelector basePath="/fixtures" sport={sel.sport} div={sel.div} extra={{ tab }} />
-      <LiveDivision initial={view} mode="fixtures" tab={tab} query={{ sport: sel.sport, div: sel.div }} />
+      <LiveDivision key={sel.divisionId} initial={view} mode="fixtures" tab={tab} query={{ sport: sel.sport, div: sel.div }} />
     </>
   );
 }

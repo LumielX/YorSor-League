@@ -1,18 +1,28 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DivisionView } from '@/lib/data';
 import { useLive } from '@/lib/useLive';
 import { FixturesView, type FixturesTab } from './FixturesView';
 import { StandingsView } from './StandingsView';
 
-/** Renders a division view and swaps in fresh data whenever its version changes. */
+/**
+ * Renders a division view and swaps in fresh data whenever its version changes.
+ * Pages key this component by division, so switching division always starts from the server's data.
+ */
 export function LiveDivision({ initial, mode, tab = 'program', query = {} }: {
   initial: DivisionView; mode: 'standings' | 'fixtures'; tab?: FixturesTab; query?: Record<string, string>;
 }) {
   const [view, setView] = useState(initial);
-  const current = useRef(initial.version);
-  if (initial.version > current.current) { current.current = initial.version; setView(initial); } // navigation brought newer data
+  const [prevInitial, setPrevInitial] = useState(initial);
+  if (initial !== prevInitial) {
+    // a navigation (e.g. another tab) brought server data: keep whichever is newer
+    setPrevInitial(initial);
+    if (initial.version > view.version) setView(initial);
+  }
+
+  const current = useRef(view.version);
+  useEffect(() => { current.current = view.version; }, [view.version]);
 
   const refresh = useCallback(async (version?: number) => {
     if (version !== undefined && version <= current.current) return;

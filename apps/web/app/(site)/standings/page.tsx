@@ -17,7 +17,7 @@ async function Content({ searchParams }: { searchParams: PageProps<'/standings'>
     <>
       <SiteHeader active="standings" subtitle={`ตารางคะแนน${season ? ` · ฤดูกาล ${season.name}` : ''}`} />
       <SportSelector basePath="/standings" sport={sel.sport} div={sel.div} />
-      <LiveDivision initial={view} mode="standings" />
+      <LiveDivision key={sel.divisionId} initial={view} mode="standings" />
     </>
   );
 }
