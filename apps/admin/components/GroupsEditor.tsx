@@ -26,9 +26,9 @@ function TieDecision({ table, teams, onSaved }: { table: GroupTable; teams: Reco
     setBusy(false);
   }
   return (
-    <div className="mt-3 rounded-[10px] bg-post-tint p-3">
-      <p className="text-[14px] font-semibold text-post">อันดับเท่ากัน ต้องตัดสิน</p>
-      <p className="text-[12px] text-post">เรียงลำดับตามผลจับฉลาก/ยิงลูกโทษนอกระบบ แล้วกดบันทึก (บนสุด = อันดับดีกว่า)</p>
+    <div className={`mt-3 rounded-[10px] p-3 ${table.needsDecision ? 'bg-post-tint text-post' : 'bg-navy-tint text-navy'}`}>
+      <p className="text-[14px] font-semibold">{table.needsDecision ? 'อันดับเท่ากัน ต้องตัดสิน' : 'ตัดสินลำดับแล้ว (แก้หรือล้างได้)'}</p>
+      <p className="text-[12px]">เรียงลำดับตามผลจับฉลาก/ยิงลูกโทษนอกระบบ แล้วกดบันทึก (บนสุด = อันดับดีกว่า)</p>
       <ol className="mt-2 space-y-1.5">
         {order.map((id, i) => (
           <li key={id} className="flex items-center gap-2 rounded-lg bg-white px-2 py-1.5">

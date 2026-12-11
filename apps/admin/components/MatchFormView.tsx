@@ -117,9 +117,9 @@ export function MatchFormView(p: Props) {
         </label>
       )}
 
-      <div className="grid grid-cols-[96px_1fr] gap-3">
+      <div className="grid grid-cols-[80px_minmax(0,1fr)] gap-3">
         <label className={lbl}>นัดที่<input inputMode="numeric" value={f.number} onChange={(e) => set('number', e.target.value)} className={`mt-1 ${field} num`} /></label>
-        <label className={lbl}>วันเวลาแข่ง<input type="datetime-local" value={f.kickoffLocal} onChange={(e) => set('kickoffLocal', e.target.value)} className={`mt-1 ${field}`} /></label>
+        <label className={`${lbl} min-w-0`}>วันเวลาแข่ง<input type="datetime-local" value={f.kickoffLocal} onChange={(e) => set('kickoffLocal', e.target.value)} className={`mt-1 ${field} min-w-0 max-w-full`} /></label>
       </div>
 
       <TeamInput id="home" label={knockout ? 'ทีมที่ 1 (เว้นว่างได้ถ้ายังไม่รู้)' : 'ทีมที่ 1'} teams={p.teams} value={f.homeTeamId} onChange={(v) => set('homeTeamId', v)} />
